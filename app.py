@@ -44,7 +44,7 @@ st.markdown("""
             font-size: 0.88rem; font-weight: 700; color: #E2E8F0;
             margin: 0; padding: 0;
             text-align: left;
-            white-space: nowrap;   /* evita quebrar linha no desktop */
+            white-space: nowrap;   /* impede quebra de linha no desktop */
         }
 
         /* ===================== CARDS ===================== */
@@ -92,10 +92,7 @@ st.markdown("""
             opacity: 1 !important;
         }
 
-        .stTextInput input {
-            height: 34px !important; font-size: 0.88rem !important;
-            border-radius: 6px !important;
-        }
+        .stTextInput { margin: 0 !important; }
 
         /* ALINHAMENTO VERTICAL PERFEITO DAS COLUNAS */
         div[data-testid="stHorizontalBlock"] {
@@ -465,7 +462,7 @@ aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 # ABA 1
 with aba1:
     col_tit, col_nome, col_btn, col_limpar = st.columns(
-        [1.5, 2.6, 0.9, 0.9], vertical_alignment="center"
+        [1.1, 5.2, 0.9, 0.9], vertical_alignment="center"
     )
 
     with col_tit:
