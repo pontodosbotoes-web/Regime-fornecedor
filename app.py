@@ -4,6 +4,8 @@ from db import consultar_por_nome, consultar_todos_por_regime, fmt_br
 
 st.set_page_config(page_title="Consulta Situação Fornecedor", layout="wide", page_icon="🏢")
 
+URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/home/cnpj"
+
 # ==============================================================================
 # CSS (mesma identidade visual do projeto)
 # ==============================================================================
@@ -147,7 +149,6 @@ def _grade(df):
         "IE": df["RGIECLIFOR"].astype(str).values,
         "Situação Tributária": df["SituacaoTributaria"].astype(str).values,
     })
-    # Altura 380px ≈ 10 linhas visíveis + cabeçalho; o restante rola dentro da tabela
     st.dataframe(
         df_show,
         use_container_width=True,
@@ -164,9 +165,37 @@ def _grade(df):
     )
 
 
+def _secao_receita(df, key_prefix):
+    """Seção 'Consultar situação fiscal na Receita Federal' (Opção 2)."""
+    st.markdown('<div class="sec-titulo">Consultar situação fiscal na Receita Federal</div>', unsafe_allow_html=True)
+
+    opcoes = df.apply(
+        lambda r: f"{r['CodCliFor']} — {r['NomeCliFor']} — {r['CPFCGCCLIFOR']}",
+        axis=1
+    ).tolist()
+
+    escolha = st.selectbox(
+        "Selecione o fornecedor para consultar:",
+        opcoes,
+        key=f"{key_prefix}_sel_receita"
+    )
+    cnpj_sel = escolha.split(" — ")[-1].strip()
+
+    col_a, col_b = st.columns([1.2, 1])
+    with col_a:
+        st.caption("CNPJ selecionado (clique no ícone para copiar):")
+        st.code(cnpj_sel, language=None)
+    with col_b:
+        st.caption("Abrir o site oficial da Receita Federal:")
+        st.link_button(
+            "🔗 Abrir Receita Federal",
+            URL_RECEITA_CNPJ,
+            use_container_width=True
+        )
+
+
 def _limpar_aba_nome():
-    """Reseta a aba de consulta por nome: limpa texto digitado e resultado."""
-    st.session_state["nome_busca"] = ""      # apaga o que está digitado no campo
+    st.session_state["nome_busca"] = ""
     if "df_nome" in st.session_state:
         del st.session_state["df_nome"]
     if "nome_atual" in st.session_state:
@@ -174,7 +203,6 @@ def _limpar_aba_nome():
 
 
 def _limpar_aba_todos():
-    """Reseta a aba de todos por regime."""
     if "df_todos" in st.session_state:
         del st.session_state["df_todos"]
 
@@ -228,6 +256,7 @@ with aba1:
             _cards_resumo(df_nome)
             st.markdown('<div class="sec-titulo">Resultado</div>', unsafe_allow_html=True)
             _grade(df_nome)
+            _secao_receita(df_nome, "receita_nome")
     else:
         st.info("Digite um nome e clique em **Consultar**.")
 
@@ -262,5 +291,6 @@ with aba2:
             _cards_resumo(df_todos)
             st.markdown('<div class="sec-titulo">Resultado</div>', unsafe_allow_html=True)
             _grade(df_todos)
+            _secao_receita(df_todos, "receita_todos")
     else:
         st.info("Clique em **Carregar todos** para listar os fornecedores por regime.")
