@@ -8,7 +8,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS GLOBAL — ULTRA COMPACTO + RESPONSIVO
+# CSS GLOBAL — DESIGN COESO, MODERNO E COMPACTO
 # ==============================================================================
 st.markdown("""
     <style>
@@ -17,55 +17,59 @@ st.markdown("""
         footer {visibility: hidden;}
 
         .block-container {
-            padding-top: 0.3rem !important;
-            padding-bottom: 0rem !important;
-            padding-left: 0.9rem !important;
-            padding-right: 0.9rem !important;
+            padding-top: 0.75rem !important;
+            padding-bottom: 0.4rem !important;
+            padding-left: 1.2rem !important;
+            padding-right: 1.2rem !important;
             max-width: 100% !important;
         }
 
         .titulo-pagina {
-            font-size: 1.05rem; font-weight: 800; text-align: center;
-            margin: 0 0 2px 0; color: #F1F5F9; letter-spacing: 0.02em;
+            font-size: 1.3rem; font-weight: 800; text-align: center;
+            margin: 0 0 10px 0; color: #F8FAFC; letter-spacing: 0.02em;
         }
 
-        /* Abas ultra compactas */
-        .stTabs [data-baseweb="tab-list"] { gap: 2px; margin-bottom: 0; }
-        .stTabs [data-baseweb="tab"] {
-            padding: 2px 10px; font-size: 0.82rem; height: 26px; min-height: 26px;
+        /* ===================== ABAS ===================== */
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 6px; border-bottom: 1px solid #1E293B; margin-bottom: 0;
         }
-        .stTabs [data-baseweb="tab-panel"] { padding-top: 2px; }
-        .stTabs [data-baseweb="tab-highlight"] { height: 2px; }
+        .stTabs [data-baseweb="tab"] {
+            padding: 4px 14px; font-size: 0.88rem; height: 34px; min-height: 34px;
+            color: #94A3B8;
+        }
+        .stTabs [aria-selected="true"] { color: #F1F5F9 !important; font-weight: 600; }
+        .stTabs [data-baseweb="tab-panel"] { padding-top: 8px; }
 
         .sec-titulo {
-            font-size: 0.82rem; font-weight: 700; color: #F1F5F9;
-            margin: 4px 0 2px 0; padding-bottom: 2px;
+            font-size: 0.88rem; font-weight: 700; color: #E2E8F0;
+            margin: 4px 0 6px 0; padding-bottom: 4px;
             border-bottom: 1px solid #1E293B;
         }
 
-        /* Cards de resumo */
+        /* ===================== CARDS DE RESUMO ===================== */
         .card-metrica {
-            background-color: #0F1115; border-radius: 5px;
-            padding: 5px 10px; border: 1px solid #1E293B; border-left: 3px solid #3B82F6;
+            background-color: #0F131A; border-radius: 8px;
+            padding: 10px 14px; border: 1px solid #1E293B; border-left: 4px solid #3B82F6;
+            margin-bottom: 6px;
         }
         .card-metrica .rotulo {
-            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.04em;
-            text-transform: uppercase; color: #94A3B8; margin-bottom: 1px;
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em;
+            text-transform: uppercase; color: #94A3B8; margin-bottom: 3px;
         }
-        .card-metrica .valor { font-size: 0.95rem; font-weight: 800; color: #F1F5F9; }
+        .card-metrica .valor { font-size: 1.15rem; font-weight: 800; color: #F8FAFC; }
         .card-metrica .valor .pct {
-            font-size: 0.72rem; font-weight: 600; color: #94A3B8; margin-left: 4px;
+            font-size: 0.8rem; font-weight: 600; color: #94A3B8; margin-left: 5px;
         }
         .card-metrica.verde    { border-left-color: #22C55E; }
         .card-metrica.ambar    { border-left-color: #F59E0B; }
         .card-metrica.vermelho { border-left-color: #EF4444; }
         .card-metrica.azul     { border-left-color: #3B82F6; }
 
-        /* Botões nativos do Streamlit */
+        /* ===================== BOTÕES NATIVOS STREAMLIT ===================== */
         div[data-testid="stButton"] button {
-            width: 100% !important; border-radius: 5px !important;
-            font-size: 0.78rem !important; min-height: 28px !important;
-            padding: 1px 8px !important;
+            width: 100% !important; border-radius: 6px !important;
+            font-size: 0.82rem !important; min-height: 34px !important;
+            padding: 2px 10px !important;
             transition: all 0.15s ease !important;
         }
         button[kind="primary"] {
@@ -80,56 +84,74 @@ st.markdown("""
             background-color: #334155 !important; color: #F1F5F9 !important;
             border-color: #475569 !important;
         }
-        button:disabled { opacity: 0.4 !important; cursor: not-allowed !important; }
+        button:disabled {
+            background-color: #161B22 !important;
+            color: #475569 !important;
+            border: 1px solid #1E293B !important;
+            opacity: 1 !important;
+        }
 
-        .stTextInput input { height: 30px !important; font-size: 0.85rem !important; }
+        .stTextInput input {
+            height: 36px !important; font-size: 0.88rem !important;
+            border-radius: 6px !important;
+        }
 
-        /* Selectbox compacto (usado na linha do título Resultado) */
-        div[data-baseweb="select"] > div { min-height: 28px !important; font-size: 0.78rem !important; }
+        /* ===================== BARRA DE CONTROLE DA LISTA ===================== */
+        .barra-resultado {
+            display: flex; align-items: center; justify-content: space-between;
+            background-color: #0F131A; border: 1px solid #1E293B;
+            border-radius: 8px; padding: 6px 12px; margin: 6px 0 8px 0;
+        }
+        .barra-resultado .titulo {
+            font-size: 0.95rem; font-weight: 800; color: #F8FAFC;
+        }
+        .barra-resultado .info {
+            font-size: 0.78rem; color: #94A3B8;
+        }
 
-        /* ===== LISTA DE FORNECEDORES ===== */
+        /* ===================== LISTA DE FORNECEDORES ===================== */
         .lista-wrap { width: 100%; }
 
         .cabecalho-lista {
             display: flex; align-items: center;
-            padding: 1px 8px 2px 8px;
-            color: #64748B; font-size: 0.6rem; font-weight: 700;
-            text-transform: uppercase; letter-spacing: 0.04em;
-            border-bottom: 1px solid #1E293B;
+            padding: 4px 10px 5px 10px;
+            color: #94A3B8; font-size: 0.68rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            border-bottom: 1px solid #334155;
             margin-bottom: 2px;
         }
 
         .row-card {
             display: flex; align-items: center;
-            background-color: #0F1115;
+            background-color: #11151C;
             border-bottom: 1px solid #1E293B;
-            border-left: 2px solid transparent;
-            padding: 4px 8px;
-            color: #E2E8F0; font-size: 0.72rem;
-            transition: background-color 0.15s, border-color 0.15s;
+            border-left: 3px solid transparent;
+            padding: 6px 10px;
+            color: #E2E8F0; font-size: 0.78rem;
+            transition: background-color 0.12s, border-color 0.12s;
         }
+        .row-card:nth-child(even) { background-color: #0D1016; }
         .row-card:hover {
-            background-color: #161B22;
+            background-color: #1A202C;
             border-left-color: #3B82F6;
         }
         .row-card .col {
-            padding-right: 6px; overflow: hidden;
+            padding-right: 8px; overflow: hidden;
             text-overflow: ellipsis; white-space: nowrap;
         }
-        .row-card .acoes { display: flex; gap: 4px; flex-shrink: 0; }
-        .row-card .acoes > * { width: 86px; }
+        .row-card .acoes { display: flex; gap: 5px; flex-shrink: 0; }
+        .row-card .acoes > * { width: 90px; }
 
-        /* Botões de ação dentro da linha */
+        /* Botões dentro da linha */
         .btn-acao {
             display: inline-flex; align-items: center; justify-content: center;
-            height: 24px; padding: 0 6px; border-radius: 5px;
+            height: 28px; padding: 0 8px; border-radius: 5px;
             border: 1px solid transparent;
-            font-size: 0.67rem; font-weight: 600; cursor: pointer;
+            font-size: 0.7rem; font-weight: 600; cursor: pointer;
             text-decoration: none; box-sizing: border-box;
             white-space: nowrap; width: 100%;
             transition: all 0.15s ease;
         }
-        /* Copiar: secundário, outline suave */
         .btn-copiar {
             background-color: #1E293B;
             color: #CBD5E1;
@@ -140,7 +162,6 @@ st.markdown("""
             color: #FFFFFF;
             border-color: #475569;
         }
-        /* Receita: verde GitHub */
         .btn-site {
             background-color: #238636;
             color: #FFFFFF;
@@ -151,11 +172,14 @@ st.markdown("""
             border-color: #3FB950;
         }
 
-        /* Badges de situação com ponto colorido */
+        /* Badges de situação */
         .badge-normal  { color: #22C55E; font-weight: 700; }
         .badge-simples { color: #F59E0B; font-weight: 700; }
         .badge-nao     { color: #EF4444; font-weight: 700; }
-        .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+        .dot {
+            display: inline-block; width: 6px; height: 6px;
+            border-radius: 50%; margin-right: 5px; vertical-align: middle;
+        }
         .dot-normal  { background-color: #22C55E; }
         .dot-simples { background-color: #F59E0B; }
         .dot-nao     { background-color: #EF4444; }
@@ -163,21 +187,22 @@ st.markdown("""
         /* ===================== CELULAR ===================== */
         @media (max-width: 640px) {
             .block-container {
-                padding-left: 0.5rem !important; padding-right: 0.5rem !important;
-                padding-top: 0.2rem !important;
+                padding-left: 0.6rem !important; padding-right: 0.6rem !important;
+                padding-top: 0.4rem !important;
             }
-            .titulo-pagina { font-size: 0.95rem; margin-bottom: 2px; }
+            .titulo-pagina { font-size: 1.05rem; margin-bottom: 6px; }
             .cabecalho-lista { display: none !important; }
+            .barra-resultado { flex-direction: column; align-items: flex-start; gap: 4px; }
 
-            div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 4px !important; }
+            div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 6px !important; }
             div[data-testid="column"] { min-width: 46% !important; flex: 1 1 46% !important; }
             div[data-testid="column"]:has(input) { min-width: 100% !important; flex: 1 1 100% !important; }
-            div[data-testid="stButton"] button { font-size: 0.9rem !important; min-height: 40px; }
+            div[data-testid="stButton"] button { font-size: 0.9rem !important; min-height: 42px; }
 
             .row-card {
                 flex-direction: column; align-items: stretch;
-                padding: 8px 10px; font-size: 0.85rem;
-                border: 1px solid #1E293B; border-radius: 6px;
+                padding: 9px 12px; font-size: 0.85rem;
+                border: 1px solid #1E293B; border-radius: 8px;
                 margin-bottom: 6px;
             }
             .row-card .col {
@@ -188,12 +213,12 @@ st.markdown("""
             }
             .row-card .col::before {
                 content: attr(data-label);
-                color: #64748B; font-size: 0.62rem; font-weight: 700;
+                color: #94A3B8; font-size: 0.65rem; font-weight: 700;
                 text-transform: uppercase; flex-shrink: 0;
             }
             .row-card .acoes { display: flex; gap: 6px; margin-top: 8px; width: 100%; }
             .row-card .acoes > * { flex: 1; width: auto; }
-            .btn-acao { height: 40px; font-size: 0.8rem; border-radius: 6px; }
+            .btn-acao { height: 42px; font-size: 0.82rem; border-radius: 6px; }
         }
     </style>
 """, unsafe_allow_html=True)
@@ -288,7 +313,6 @@ def _linha_html(row, idx, key_prefix) -> str:
 
 
 def _lista_paginada(df, key_prefix):
-    """Título 'Resultado' + paginação na mesma linha; lista compacta."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -302,19 +326,18 @@ def _lista_paginada(df, key_prefix):
     df_pag = df.iloc[ini:fim]
 
     # ==========================================================================
-    # LINHA DO TÍTULO "RESULTADO" + PAGINAÇÃO (na mesma linha)
+    # BARRA DE CONTROLE: Título + Info + Paginação (alinhada e coesa)
     # ==========================================================================
-    col_titulo, col_info, col_prev, col_goto, col_next = st.columns([1.6, 1.8, 0.9, 1.6, 0.9])
+    col_titulo, col_prev, col_goto, col_next = st.columns([2.8, 1.0, 1.4, 1.0])
 
     with col_titulo:
         st.markdown(
-            '<div style="font-size:0.95rem; font-weight:800; color:#F1F5F9; '
-            'border-bottom:1px solid #1E293B; padding-bottom:2px; margin-bottom:2px;">Resultado</div>',
+            f'<div class="barra-resultado">'
+            f'<span class="titulo">Resultado</span>'
+            f'<span class="info">Exibindo {ini + 1}–{min(fim, total)} de {total}</span>'
+            f'</div>',
             unsafe_allow_html=True
         )
-
-    with col_info:
-        st.caption(f"Exibindo {ini + 1} a {min(fim, total)} de {total} fornecedores")
 
     with col_prev:
         if st.button("⬅️ Anterior", key=f"{key_prefix}_prev",
@@ -323,17 +346,14 @@ def _lista_paginada(df, key_prefix):
             st.rerun()
 
     with col_goto:
-        opcoes = list(range(1, total_paginas + 1))
-        pagina_escolhida = st.selectbox(
-            "Ir para página",
-            opcoes,
-            index=pagina - 1,
+        pagina_escolhida = st.number_input(
+            "Página",
+            min_value=1, max_value=total_paginas, value=pagina, step=1,
             key=f"{key_prefix}_goto",
-            label_visibility="collapsed",
-            format_func=lambda p: f"Página {p} de {total_paginas}"
+            label_visibility="collapsed"
         )
-        if pagina_escolhida != pagina:
-            st.session_state[pag_key] = pagina_escolhida
+        if int(pagina_escolhida) != int(pagina):
+            st.session_state[pag_key] = int(pagina_escolhida)
             st.rerun()
 
     with col_next:
@@ -356,8 +376,8 @@ def _lista_paginada(df, key_prefix):
             <div style="flex: 1.3;">CNPJ</div>
             <div style="flex: 1.0;">IE</div>
             <div style="flex: 1.5;">Situação</div>
-            <div style="width: 86px; margin-right:4px; text-align:center;">Copiar</div>
-            <div style="width: 86px; text-align:center;">Receita</div>
+            <div style="width: 90px; margin-right:5px; text-align:center;">Copiar</div>
+            <div style="width: 90px; text-align:center;">Receita</div>
         </div>
         {linhas}
     </div>
