@@ -43,6 +43,8 @@ st.markdown("""
         .sec-titulo {
             font-size: 0.88rem; font-weight: 700; color: #E2E8F0;
             margin: 0; padding: 0;
+            text-align: left;
+            white-space: nowrap;   /* evita quebrar linha no desktop */
         }
 
         /* ===================== CARDS ===================== */
@@ -462,7 +464,9 @@ aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 
 # ABA 1
 with aba1:
-    col_tit, col_nome, col_btn, col_limpar = st.columns([2.4, 3.0, 1.0, 1.0])
+    col_tit, col_nome, col_btn, col_limpar = st.columns(
+        [1.5, 2.6, 0.9, 0.9], vertical_alignment="center"
+    )
 
     with col_tit:
         st.markdown(
