@@ -8,7 +8,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS GLOBAL — DESIGN COESO, MODERNO E COMPACTO
+# CSS GLOBAL — COESO, ALINHADO E COMPACTO
 # ==============================================================================
 st.markdown("""
     <style>
@@ -40,6 +40,7 @@ st.markdown("""
         .stTabs [aria-selected="true"] { color: #F1F5F9 !important; font-weight: 600; }
         .stTabs [data-baseweb="tab-panel"] { padding-top: 8px; }
 
+        /* Títulos de seção com botões embutidos */
         .sec-titulo {
             font-size: 0.88rem; font-weight: 700; color: #E2E8F0;
             margin: 4px 0 6px 0; padding-bottom: 4px;
@@ -69,7 +70,7 @@ st.markdown("""
         div[data-testid="stButton"] button {
             width: 100% !important; border-radius: 6px !important;
             font-size: 0.82rem !important; min-height: 34px !important;
-            padding: 2px 10px !important;
+            padding: 2px 10px !important; margin: 0 !important;
             transition: all 0.15s ease !important;
         }
         button[kind="primary"] {
@@ -92,15 +93,19 @@ st.markdown("""
         }
 
         .stTextInput input {
-            height: 36px !important; font-size: 0.88rem !important;
+            height: 34px !important; font-size: 0.88rem !important;
             border-radius: 6px !important;
         }
 
-        /* ===================== BARRA DE CONTROLE DA LISTA ===================== */
+        /* Alinhamento vertical das colunas de botão com texto na mesma linha */
+        div[data-testid="stHorizontalBlock"] { align-items: center !important; }
+
+        /* ===================== BARRA DE RESULTADO ===================== */
         .barra-resultado {
             display: flex; align-items: center; justify-content: space-between;
             background-color: #0F131A; border: 1px solid #1E293B;
-            border-radius: 8px; padding: 6px 12px; margin: 6px 0 8px 0;
+            border-radius: 8px; padding: 6px 12px;
+            margin: 0; min-height: 34px;
         }
         .barra-resultado .titulo {
             font-size: 0.95rem; font-weight: 800; color: #F8FAFC;
@@ -109,8 +114,8 @@ st.markdown("""
             font-size: 0.78rem; color: #94A3B8;
         }
 
-        /* ===================== LISTA DE FORNECEDORES ===================== */
-        .lista-wrap { width: 100%; }
+        /* ===================== LISTA ===================== */
+        .lista-wrap { width: 100%; margin-top: 4px; }
 
         .cabecalho-lista {
             display: flex; align-items: center;
@@ -162,17 +167,19 @@ st.markdown("""
             color: #FFFFFF;
             border-color: #475569;
         }
+        /* Receita com texto branco puro */
         .btn-site {
             background-color: #238636;
-            color: #FFFFFF;
+            color: #FFFFFF !important;
             border-color: #2EA043;
         }
         .btn-site:hover {
             background-color: #2EA043;
+            color: #FFFFFF !important;
             border-color: #3FB950;
         }
 
-        /* Badges de situação */
+        /* Badges */
         .badge-normal  { color: #22C55E; font-weight: 700; }
         .badge-simples { color: #F59E0B; font-weight: 700; }
         .badge-nao     { color: #EF4444; font-weight: 700; }
@@ -313,6 +320,7 @@ def _linha_html(row, idx, key_prefix) -> str:
 
 
 def _lista_paginada(df, key_prefix):
+    """Resultado + paginação na mesma linha, com botões alinhados na base."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -326,15 +334,16 @@ def _lista_paginada(df, key_prefix):
     df_pag = df.iloc[ini:fim]
 
     # ==========================================================================
-    # BARRA DE CONTROLE: Título + Info + Paginação (alinhada e coesa)
+    # LINHA DO RESULTADO: texto à esquerda, botões Anterior/Próxima à direita
+    # (mesma linha de base, sem campo de página no meio)
     # ==========================================================================
-    col_titulo, col_prev, col_goto, col_next = st.columns([2.8, 1.0, 1.4, 1.0])
+    col_titulo, col_prev, col_next = st.columns([6.0, 1.0, 1.0])
 
     with col_titulo:
         st.markdown(
             f'<div class="barra-resultado">'
             f'<span class="titulo">Resultado</span>'
-            f'<span class="info">Exibindo {ini + 1}–{min(fim, total)} de {total}</span>'
+            f'<span class="info">Exibindo {ini + 1}–{min(fim, total)} de {total} — Página {pagina} de {total_paginas}</span>'
             f'</div>',
             unsafe_allow_html=True
         )
@@ -345,17 +354,6 @@ def _lista_paginada(df, key_prefix):
             st.session_state[pag_key] = pagina - 1
             st.rerun()
 
-    with col_goto:
-        pagina_escolhida = st.number_input(
-            "Página",
-            min_value=1, max_value=total_paginas, value=pagina, step=1,
-            key=f"{key_prefix}_goto",
-            label_visibility="collapsed"
-        )
-        if int(pagina_escolhida) != int(pagina):
-            st.session_state[pag_key] = int(pagina_escolhida)
-            st.rerun()
-
     with col_next:
         if st.button("Próxima ➡️", key=f"{key_prefix}_next",
                      disabled=(pagina >= total_paginas), use_container_width=True):
@@ -363,7 +361,7 @@ def _lista_paginada(df, key_prefix):
             st.rerun()
 
     # ==========================================================================
-    # LISTA COMPACTA
+    # LISTA
     # ==========================================================================
     linhas = "".join(_linha_html(row, idx, key_prefix) for idx, row in df_pag.iterrows())
 
@@ -387,13 +385,13 @@ def _lista_paginada(df, key_prefix):
 
 def _limpar_aba_nome():
     st.session_state["nome_busca"] = ""
-    for chave in ("df_nome", "nome_atual", "receita_nome_pagina", "receita_nome_goto"):
+    for chave in ("df_nome", "nome_atual", "receita_nome_pagina"):
         if chave in st.session_state:
             del st.session_state[chave]
 
 
 def _limpar_aba_todos():
-    for chave in ("df_todos", "receita_todos_pagina", "receita_todos_goto"):
+    for chave in ("df_todos", "receita_todos_pagina"):
         if chave in st.session_state:
             del st.session_state[chave]
 
@@ -405,19 +403,31 @@ st.markdown('<div class="titulo-pagina">🏢 Consulta Situação Fornecedor</div
 
 aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 
+# ------------------------------------------------------------------------------
+# ABA 1 — Título + Busca + Botões na MESMA linha
+# ------------------------------------------------------------------------------
 with aba1:
-    st.markdown('<div class="sec-titulo">Digite o nome do fornecedor (ou parte do nome)</div>', unsafe_allow_html=True)
+    col_tit, col_nome, col_btn, col_limpar = st.columns([2.4, 3.0, 1.0, 1.0])
 
-    col_nome, col_btn, col_limpar = st.columns([3.6, 1, 1])
+    with col_tit:
+        st.markdown(
+            '<div class="sec-titulo" style="margin:0; border:none; padding:0;">'
+            'Digite o nome do fornecedor'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
     with col_nome:
         nome_digitado = st.text_input(
             "Nome do fornecedor",
-            placeholder="Ex.: ACME, distribuidora, joão...",
+            placeholder="Ex.: ACME, distribuidora...",
             key="nome_busca",
             label_visibility="collapsed"
         )
+
     with col_btn:
         btn_buscar = st.button("Consultar", type="primary", use_container_width=True, key="btn_nome")
+
     with col_limpar:
         st.button("Limpar", type="secondary", use_container_width=True,
                   key="btn_limpar_nome", on_click=_limpar_aba_nome)
@@ -431,8 +441,6 @@ with aba1:
             st.session_state["df_nome"] = df_nome
             st.session_state["nome_atual"] = nome_digitado.strip()
             st.session_state["receita_nome_pagina"] = 1
-            if "receita_nome_goto" in st.session_state:
-                del st.session_state["receita_nome_goto"]
 
     if "df_nome" in st.session_state:
         df_nome = st.session_state["df_nome"]
@@ -444,12 +452,23 @@ with aba1:
     else:
         st.info("Digite um nome e clique em **Consultar**.")
 
+# ------------------------------------------------------------------------------
+# ABA 2 — Título + Botões na MESMA linha
+# ------------------------------------------------------------------------------
 with aba2:
-    st.markdown('<div class="sec-titulo">Lista completa por regime tributário</div>', unsafe_allow_html=True)
+    col_tit2, col_btn_todos, col_limpar_todos = st.columns([4.8, 1.0, 1.0])
 
-    col_vazio, col_btn_todos, col_limpar_todos = st.columns([3.6, 1, 1])
+    with col_tit2:
+        st.markdown(
+            '<div class="sec-titulo" style="margin:0; border:none; padding:0;">'
+            'Lista completa por regime tributário'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
     with col_btn_todos:
         btn_todos = st.button("Carregar todos", type="primary", use_container_width=True, key="btn_todos")
+
     with col_limpar_todos:
         st.button("Limpar", type="secondary", use_container_width=True,
                   key="btn_limpar_todos", on_click=_limpar_aba_todos)
@@ -459,8 +478,6 @@ with aba2:
             df_todos = consultar_todos_por_regime()
         st.session_state["df_todos"] = df_todos
         st.session_state["receita_todos_pagina"] = 1
-        if "receita_todos_goto" in st.session_state:
-            del st.session_state["receita_todos_goto"]
 
     if "df_todos" in st.session_state:
         df_todos = st.session_state["df_todos"]
