@@ -228,12 +228,60 @@ st.markdown("""
             }
             .titulo-pagina { font-size: 1.05rem; margin-bottom: 6px; }
             .cabecalho-lista { display: none !important; }
-            .barra-resultado { flex-direction: column; align-items: flex-start; gap: 4px; height: auto; line-height: 1.2; padding: 6px 10px; }
 
-            div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 6px !important; }
-            div[data-testid="column"] { min-width: 46% !important; flex: 1 1 46% !important; }
-            div[data-testid="column"]:has(input) { min-width: 100% !important; flex: 1 1 100% !important; }
-            div[data-testid="stButton"] button { font-size: 0.9rem !important; height: 42px !important; min-height: 42px !important; }
+            .sec-titulo { white-space: normal !important; font-size: 0.85rem; }
+
+            /* Empilha os blocos horizontais no mobile */
+            div[data-testid="stHorizontalBlock"] {
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+                align-items: stretch !important;
+            }
+            div[data-testid="column"] {
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+            div[data-testid="column"]:has(button) {
+                min-width: 47% !important;
+                flex: 1 1 47% !important;
+            }
+            div[data-testid="column"]:has(input) {
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
+            }
+
+            div[data-testid="stButton"] button {
+                font-size: 0.9rem !important;
+                height: 42px !important;
+                min-height: 42px !important;
+            }
+
+            /* ===== BARRA DE RESULTADO NO MOBILE ===== */
+            .barra-resultado {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                width: 100%;
+                height: auto;
+                line-height: 1.25;
+                padding: 4px 0;
+                overflow: hidden;
+                position: static;
+            }
+            .barra-resultado .titulo { font-size: 0.95rem; }
+            .barra-resultado .info   { font-size: 0.72rem; color: #94A3B8; }
+
+            /* Garante que a coluna do Resultado ocupe a linha toda */
+            div[data-testid="column"]:has(.barra-resultado) {
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
+                order: 1;
+            }
+
+            /* Botões Anterior/Próxima vão para a linha de baixo */
+            div[data-testid="column"]:has(button) {
+                order: 2;
+            }
 
             .row-card {
                 flex-direction: column; align-items: stretch;
