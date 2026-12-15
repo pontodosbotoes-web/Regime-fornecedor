@@ -1,5 +1,4 @@
 import streamlit as st
-import streamlit.components.v1 as components
 import pandas as pd
 from db import consultar_por_nome, consultar_todos_por_regime, fmt_br
 
@@ -9,7 +8,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS GLOBAL — COMPACTO PARA CABER NA TELA
+# CSS GLOBAL — COMPACTO + RESPONSIVO
 # ==============================================================================
 st.markdown("""
     <style>
@@ -30,21 +29,17 @@ st.markdown("""
             margin: 0 0 6px 0; color: #F1F5F9; letter-spacing: 0.02em;
         }
 
-        /* Abas mais compactas */
+        /* Abas compactas */
         .stTabs [data-baseweb="tab-list"] { gap: 4px; }
-        .stTabs [data-baseweb="tab"] {
-            padding: 4px 12px; font-size: 0.9rem; height: 32px;
-        }
+        .stTabs [data-baseweb="tab"] { padding: 4px 12px; font-size: 0.9rem; height: 32px; }
         .stTabs [data-baseweb="tab-panel"] { padding-top: 6px; }
 
-        /* Subtítulo de seção menor */
         .sec-titulo {
             font-size: 0.9rem; font-weight: 700; color: #F1F5F9;
             margin: 6px 0 4px 0; padding-bottom: 3px;
             border-bottom: 1px solid #334155;
         }
 
-        /* Cards compactos */
         .card-metrica {
             background-color: #111111; border-radius: 6px;
             padding: 8px 12px; border: 1px solid #334155; border-left: 3px solid #3B82F6;
@@ -62,7 +57,6 @@ st.markdown("""
         .card-metrica.vermelho { border-left-color: #EF4444; }
         .card-metrica.azul     { border-left-color: #3B82F6; }
 
-        /* Botões de ação compactos */
         div[data-testid="stButton"] button {
             width: 100% !important; border-radius: 5px !important;
             font-size: 0.85rem !important; min-height: 32px !important;
@@ -79,16 +73,18 @@ st.markdown("""
 
         .stTextInput input { height: 34px !important; }
 
-        /* Cabeçalho da lista (desktop) */
+        /* ===== LISTA ===== */
+        .lista-wrap { width: 100%; }
+
         .cabecalho-lista {
             display: flex; align-items: center;
             padding: 2px 10px 4px 10px;
             color: #94A3B8; font-size: 0.65rem; font-weight: 700;
-            text-transform: uppercase; border-bottom: 1px solid #334155;
+            text-transform: uppercase;
+            border-bottom: 1px solid #334155;
             margin-bottom: 4px;
         }
 
-        /* Linha do fornecedor — compacta no desktop */
         .row-card {
             display: flex; align-items: center;
             background-color: #111111; border: 1px solid #334155;
@@ -120,10 +116,7 @@ st.markdown("""
         .badge-simples { color: #F59E0B; font-weight: 700; }
         .badge-nao     { color: #EF4444; font-weight: 700; }
 
-        /* Navegação de páginas compacta */
-        div[data-testid="stButton"] button[kind="secondary"] { min-height: 30px !important; }
-
-        /* ===================== RESPONSIVO (CELULAR) ===================== */
+        /* ===================== CELULAR ===================== */
         @media (max-width: 640px) {
             .block-container {
                 padding-left: 0.6rem !important; padding-right: 0.6rem !important;
@@ -233,7 +226,6 @@ def _linha_html(row, idx, key_prefix) -> str:
 
 
 def _lista_paginada(df, key_prefix):
-    """Lista paginada com um único components.html e auto-ajuste de altura via JS."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -251,57 +243,7 @@ def _lista_paginada(df, key_prefix):
     linhas = "".join(_linha_html(row, idx, key_prefix) for idx, row in df_pag.iterrows())
 
     html = f"""
-    <style>
-        * {{ box-sizing: border-box; }}
-        body {{ margin: 0; padding: 0; background: transparent; font-family: 'Source Sans Pro', sans-serif; }}
-        .lista-wrap {{ width: 100%; }}
-        .cabecalho-lista {{
-            display: flex; align-items: center;
-            padding: 2px 10px 4px 10px; color: #94A3B8; font-size: 0.65rem; font-weight: 700;
-            text-transform: uppercase; border-bottom: 1px solid #334155; margin-bottom: 4px;
-        }}
-        .row-card {{
-            display: flex; align-items: center;
-            background-color: #111111; border: 1px solid #334155; border-radius: 5px;
-            padding: 5px 10px; margin-bottom: 4px; color: #F1F5F9; font-size: 0.78rem;
-            transition: background-color 0.15s;
-        }}
-        .row-card:hover {{ background-color: #1E293B; border-color: #475569; }}
-        .row-card .col {{ padding-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-        .row-card .acoes {{ display: flex; gap: 4px; flex-shrink: 0; }}
-        .row-card .acoes > * {{ width: 90px; }}
-        .btn-acao {{
-            display: inline-flex; align-items: center; justify-content: center;
-            height: 26px; padding: 0 6px; border-radius: 4px; border: none;
-            font-size: 0.7rem; font-weight: 600; cursor: pointer;
-            text-decoration: none; white-space: nowrap; width: 100%;
-        }}
-        .btn-copiar {{ background-color: #334155; color: #F1F5F9; }}
-        .btn-copiar:hover {{ background-color: #475569; }}
-        .btn-site {{ background-color: #3B82F6; color: #FFFFFF; }}
-        .btn-site:hover {{ background-color: #2563EB; }}
-        .badge-normal  {{ color: #22C55E; font-weight: 700; }}
-        .badge-simples {{ color: #F59E0B; font-weight: 700; }}
-        .badge-nao     {{ color: #EF4444; font-weight: 700; }}
-
-        @media (max-width: 640px) {{
-            .cabecalho-lista {{ display: none !important; }}
-            .row-card {{ flex-direction: column; align-items: stretch; padding: 8px 10px; font-size: 0.88rem; }}
-            .row-card .col {{
-                white-space: normal; padding: 3px 0; border-bottom: 1px dashed #334155;
-                display: flex; justify-content: space-between; gap: 8px;
-                overflow: visible; text-overflow: clip;
-            }}
-            .row-card .col::before {{
-                content: attr(data-label); color: #94A3B8; font-size: 0.65rem;
-                font-weight: 700; text-transform: uppercase; flex-shrink: 0;
-            }}
-            .row-card .acoes {{ display: flex; gap: 6px; margin-top: 8px; width: 100%; }}
-            .row-card .acoes > * {{ flex: 1; width: auto; }}
-            .btn-acao {{ height: 42px; font-size: 0.82rem; }}
-        }}
-    </style>
-    <div class="lista-wrap" id="lista-wrap">
+    <div class="lista-wrap">
         <div class="cabecalho-lista">
             <div style="flex: 0.7;">Código</div>
             <div style="flex: 1.8;">Nome</div>
@@ -314,18 +256,8 @@ def _lista_paginada(df, key_prefix):
         </div>
         {linhas}
     </div>
-    <script>
-        // Auto-ajusta a altura do iframe conforme o conteúdo real (desktop ou mobile)
-        function ajustarAltura() {{
-            const h = document.getElementById('lista-wrap').scrollHeight + 6;
-            window.parent.postMessage({{type: 'streamlit:setFrameHeight', height: h}}, '*');
-        }}
-        ajustarAltura();
-        window.addEventListener('resize', ajustarAltura);
-        new ResizeObserver(ajustarAltura).observe(document.getElementById('lista-wrap'));
-    </script>
     """
-    components.html(html, height=100, scrolling=False)
+    st.markdown(html, unsafe_allow_html=True)
 
     st.write("")
     nav1, nav2, nav3 = st.columns([1, 2, 1])
