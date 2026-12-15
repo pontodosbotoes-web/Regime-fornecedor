@@ -41,6 +41,13 @@ st.markdown("""
         }
         button[kind="primary"]:hover { background-color: #2563EB !important; }
 
+        button[kind="secondary"] {
+            background-color: #334155 !important;
+            color: #F1F5F9 !important;
+            border: none !important;
+        }
+        button[kind="secondary"]:hover { background-color: #475569 !important; }
+
         .card-metrica {
             background-color: #111111;
             border-radius: 8px;
@@ -60,6 +67,11 @@ st.markdown("""
             font-size: 1.3rem;
             font-weight: 800;
             color: #F1F5F9;
+        }
+        .card-metrica .subtexto {
+            font-size: 0.78rem;
+            color: #94A3B8;
+            margin-top: 4px;
         }
         .card-metrica.verde    { border-left-color: #22C55E; }
         .card-metrica.ambar    { border-left-color: #F59E0B; }
@@ -82,30 +94,47 @@ st.markdown("""
 # ==============================================================================
 # HELPERS DE EXIBIÇÃO
 # ==============================================================================
-def _card(rotulo, valor, cor="azul"):
+def _card(rotulo, valor, cor="azul", subtexto=""):
+    sub = f'<div class="subtexto">{subtexto}</div>' if subtexto else ""
     return f'''
     <div class="card-metrica {cor}" style="padding:18px 20px;">
         <div class="rotulo">{rotulo}</div>
         <div class="valor" style="font-size:1.5rem;">{valor}</div>
+        {sub}
     </div>
     '''
 
 
+def _pct(parte, total):
+    if total <= 0:
+        return "0,0%"
+    return f"{fmt_br(parte / total * 100, 1)}%"
+
+
 def _cards_resumo(df):
     total = len(df)
-    normal = (df["SituacaoTributaria"] == "Regime Normal").sum()
-    simples = (df["SituacaoTributaria"] == "Simples Nacional / Não Tributado").sum()
-    nao_id = (df["SituacaoTributaria"] == "Não identificado").sum()
+    normal = int((df["SituacaoTributaria"] == "Regime Normal").sum())
+    simples = int((df["SituacaoTributaria"] == "Simples Nacional / Não Tributado").sum())
+    nao_id = int((df["SituacaoTributaria"] == "Não identificado").sum())
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         st.markdown(_card("Total de Fornecedores", fmt_br(total), "azul"), unsafe_allow_html=True)
     with c2:
-        st.markdown(_card("Regime Normal", fmt_br(normal), "verde"), unsafe_allow_html=True)
+        st.markdown(
+            _card("Regime Normal", fmt_br(normal), "verde", f"{_pct(normal, total)} do total"),
+            unsafe_allow_html=True
+        )
     with c3:
-        st.markdown(_card("Simples / Não Tributado", fmt_br(simples), "ambar"), unsafe_allow_html=True)
+        st.markdown(
+            _card("Simples / Não Tributado", fmt_br(simples), "ambar", f"{_pct(simples, total)} do total"),
+            unsafe_allow_html=True
+        )
     with c4:
-        st.markdown(_card("Não identificado", fmt_br(nao_id), "vermelho"), unsafe_allow_html=True)
+        st.markdown(
+            _card("Não identificado", fmt_br(nao_id), "vermelho", f"{_pct(nao_id, total)} do total"),
+            unsafe_allow_html=True
+        )
 
 
 def _grade(df):
@@ -117,11 +146,12 @@ def _grade(df):
         "IE": df["RGIECLIFOR"].astype(str).values,
         "Situação Tributária": df["SituacaoTributaria"].astype(str).values,
     })
+    # Altura 380px ≈ 10 linhas visíveis + cabeçalho; o restante rola dentro da tabela
     st.dataframe(
         df_show,
         use_container_width=True,
         hide_index=True,
-        height=560,
+        height=380,
         column_config={
             "Código": st.column_config.TextColumn("Código", width=80),
             "Nome": st.column_config.TextColumn("Nome", width=250),
@@ -133,6 +163,19 @@ def _grade(df):
     )
 
 
+def _limpar_aba_nome():
+    """Reseta a aba de consulta por nome para o estado inicial."""
+    for chave in ("df_nome", "nome_atual", "nome_busca"):
+        if chave in st.session_state:
+            del st.session_state[chave]
+
+
+def _limpar_aba_todos():
+    """Reseta a aba de todos por regime para o estado inicial."""
+    if "df_todos" in st.session_state:
+        del st.session_state["df_todos"]
+
+
 # ==============================================================================
 # LAYOUT PRINCIPAL
 # ==============================================================================
@@ -141,12 +184,12 @@ st.markdown('<div class="titulo-pagina">🏢 Consulta Situação Fornecedor</div
 aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 
 # ------------------------------------------------------------------------------
-# ABA 1 — Consulta por nome (campo de digitação)
+# ABA 1 — Consulta por nome (campo de digitação + limpar)
 # ------------------------------------------------------------------------------
 with aba1:
     st.markdown('<div class="sec-titulo">Digite o nome do fornecedor (ou parte do nome)</div>', unsafe_allow_html=True)
 
-    col_nome, col_btn = st.columns([4, 1])
+    col_nome, col_btn, col_limpar = st.columns([3.6, 1, 1])
     with col_nome:
         nome_digitado = st.text_input(
             "Nome do fornecedor",
@@ -156,6 +199,14 @@ with aba1:
         )
     with col_btn:
         btn_buscar = st.button("Consultar", type="primary", use_container_width=True, key="btn_nome")
+    with col_limpar:
+        st.button(
+            "Limpar",
+            type="secondary",
+            use_container_width=True,
+            key="btn_limpar_nome",
+            on_click=_limpar_aba_nome
+        )
 
     if btn_buscar:
         if not nome_digitado or not nome_digitado.strip():
@@ -178,14 +229,22 @@ with aba1:
         st.info("Digite um nome e clique em **Consultar**.")
 
 # ------------------------------------------------------------------------------
-# ABA 2 — Todos por regime
+# ABA 2 — Todos por regime (carregar + limpar)
 # ------------------------------------------------------------------------------
 with aba2:
     st.markdown('<div class="sec-titulo">Lista completa por regime tributário</div>', unsafe_allow_html=True)
 
-    _, col_btn_todos = st.columns([4, 1])
+    col_vazio, col_btn_todos, col_limpar_todos = st.columns([3.6, 1, 1])
     with col_btn_todos:
         btn_todos = st.button("Carregar todos", type="primary", use_container_width=True, key="btn_todos")
+    with col_limpar_todos:
+        st.button(
+            "Limpar",
+            type="secondary",
+            use_container_width=True,
+            key="btn_limpar_todos",
+            on_click=_limpar_aba_todos
+        )
 
     if btn_todos:
         with st.spinner("Consultando banco de dados..."):
