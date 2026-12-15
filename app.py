@@ -8,7 +8,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS GLOBAL — COESO, ALINHADO E COMPACTO
+# CSS GLOBAL
 # ==============================================================================
 st.markdown("""
     <style>
@@ -40,14 +40,12 @@ st.markdown("""
         .stTabs [aria-selected="true"] { color: #F1F5F9 !important; font-weight: 600; }
         .stTabs [data-baseweb="tab-panel"] { padding-top: 8px; }
 
-        /* Títulos de seção com botões embutidos */
         .sec-titulo {
             font-size: 0.88rem; font-weight: 700; color: #E2E8F0;
-            margin: 4px 0 6px 0; padding-bottom: 4px;
-            border-bottom: 1px solid #1E293B;
+            margin: 0; padding: 0;
         }
 
-        /* ===================== CARDS DE RESUMO ===================== */
+        /* ===================== CARDS ===================== */
         .card-metrica {
             background-color: #0F131A; border-radius: 8px;
             padding: 10px 14px; border: 1px solid #1E293B; border-left: 4px solid #3B82F6;
@@ -66,11 +64,11 @@ st.markdown("""
         .card-metrica.vermelho { border-left-color: #EF4444; }
         .card-metrica.azul     { border-left-color: #3B82F6; }
 
-        /* ===================== BOTÕES NATIVOS STREAMLIT ===================== */
+        /* ===================== BOTÕES NATIVOS ===================== */
         div[data-testid="stButton"] button {
             width: 100% !important; border-radius: 6px !important;
-            font-size: 0.82rem !important; min-height: 34px !important;
-            padding: 2px 10px !important; margin: 0 !important;
+            font-size: 0.82rem !important; height: 34px !important; min-height: 34px !important;
+            padding: 0 10px !important; margin: 0 !important;
             transition: all 0.15s ease !important;
         }
         button[kind="primary"] {
@@ -97,15 +95,22 @@ st.markdown("""
             border-radius: 6px !important;
         }
 
-        /* Alinhamento vertical das colunas de botão com texto na mesma linha */
-        div[data-testid="stHorizontalBlock"] { align-items: center !important; }
+        /* ALINHAMENTO VERTICAL PERFEITO DAS COLUNAS */
+        div[data-testid="stHorizontalBlock"] {
+            align-items: center !important;
+        }
+        div[data-testid="column"] {
+            padding-bottom: 0 !important;
+            vertical-align: middle !important;
+        }
 
         /* ===================== BARRA DE RESULTADO ===================== */
+        /* Altura fixa idêntica à dos botões (34px) para alinhamento perfeito */
         .barra-resultado {
             display: flex; align-items: center; justify-content: space-between;
             background-color: #0F131A; border: 1px solid #1E293B;
-            border-radius: 8px; padding: 6px 12px;
-            margin: 0; min-height: 34px;
+            border-radius: 6px; padding: 0 12px;
+            height: 34px; line-height: 34px; margin: 0;
         }
         .barra-resultado .titulo {
             font-size: 0.95rem; font-weight: 800; color: #F8FAFC;
@@ -147,7 +152,6 @@ st.markdown("""
         .row-card .acoes { display: flex; gap: 5px; flex-shrink: 0; }
         .row-card .acoes > * { width: 90px; }
 
-        /* Botões dentro da linha */
         .btn-acao {
             display: inline-flex; align-items: center; justify-content: center;
             height: 28px; padding: 0 8px; border-radius: 5px;
@@ -167,7 +171,6 @@ st.markdown("""
             color: #FFFFFF;
             border-color: #475569;
         }
-        /* Receita com texto branco puro */
         .btn-site {
             background-color: #238636;
             color: #FFFFFF !important;
@@ -191,6 +194,33 @@ st.markdown("""
         .dot-simples { background-color: #F59E0B; }
         .dot-nao     { background-color: #EF4444; }
 
+        /* ===================== TOAST (AVISO DE CÓPIA) ===================== */
+        #toast-copia {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #0D1117;
+            border: 1px solid #2EA043;
+            color: #FFFFFF;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #toast-copia.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
         /* ===================== CELULAR ===================== */
         @media (max-width: 640px) {
             .block-container {
@@ -199,12 +229,12 @@ st.markdown("""
             }
             .titulo-pagina { font-size: 1.05rem; margin-bottom: 6px; }
             .cabecalho-lista { display: none !important; }
-            .barra-resultado { flex-direction: column; align-items: flex-start; gap: 4px; }
+            .barra-resultado { flex-direction: column; align-items: flex-start; gap: 4px; height: auto; line-height: 1.2; padding: 6px 10px; }
 
             div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 6px !important; }
             div[data-testid="column"] { min-width: 46% !important; flex: 1 1 46% !important; }
             div[data-testid="column"]:has(input) { min-width: 100% !important; flex: 1 1 100% !important; }
-            div[data-testid="stButton"] button { font-size: 0.9rem !important; min-height: 42px; }
+            div[data-testid="stButton"] button { font-size: 0.9rem !important; height: 42px !important; min-height: 42px !important; }
 
             .row-card {
                 flex-direction: column; align-items: stretch;
@@ -228,6 +258,25 @@ st.markdown("""
             .btn-acao { height: 42px; font-size: 0.82rem; border-radius: 6px; }
         }
     </style>
+""", unsafe_allow_html=True)
+
+
+# ==============================================================================
+# TOAST GLOBAL (injeta uma vez no DOM; reutilizado por todos os botões Copiar)
+# ==============================================================================
+st.markdown("""
+    <div id="toast-copia">✅ CNPJ copiado!</div>
+    <script>
+        window.mostrarToastCopia = function() {
+            var t = document.getElementById('toast-copia');
+            if (!t) return;
+            t.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(function() {
+                t.classList.remove('show');
+            }, 2000);
+        };
+    </script>
 """, unsafe_allow_html=True)
 
 
@@ -312,7 +361,20 @@ def _linha_html(row, idx, key_prefix) -> str:
         <div class="col" data-label="IE" style="flex: 1.0;">{_texto_limpo(row['RGIECLIFOR'])}</div>
         <div class="col" data-label="Situação" style="flex: 1.5;">{_badge(str(row['SituacaoTributaria']))}</div>
         <div class="acoes">
-            <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{document.getElementById('{btn_id}').innerText='✅ Copiado!';document.getElementById('{btn_id}').style.backgroundColor='#238636';document.getElementById('{btn_id}').style.color='#FFFFFF';document.getElementById('{btn_id}').style.borderColor='#2EA043';setTimeout(function(){{document.getElementById('{btn_id}').innerText='📋 Copiar';document.getElementById('{btn_id}').style.backgroundColor='';document.getElementById('{btn_id}').style.color='';document.getElementById('{btn_id}').style.borderColor='';}},1500);}});">📋 Copiar</button>
+            <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{
+                var b = document.getElementById('{btn_id}');
+                b.innerText = '✅ Copiado!';
+                b.style.backgroundColor = '#238636';
+                b.style.color = '#FFFFFF';
+                b.style.borderColor = '#2EA043';
+                if (window.mostrarToastCopia) window.mostrarToastCopia();
+                setTimeout(function(){{
+                    b.innerText = '📋 Copiar';
+                    b.style.backgroundColor = '';
+                    b.style.color = '';
+                    b.style.borderColor = '';
+                }}, 1500);
+            }});">📋 Copiar</button>
             <a href="{URL_RECEITA_CNPJ}" target="_blank" class="btn-acao btn-site" title="Abrir Receita Federal em nova aba">↗ Receita</a>
         </div>
     </div>
@@ -320,7 +382,6 @@ def _linha_html(row, idx, key_prefix) -> str:
 
 
 def _lista_paginada(df, key_prefix):
-    """Resultado + paginação na mesma linha, com botões alinhados na base."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -333,10 +394,7 @@ def _lista_paginada(df, key_prefix):
     fim = ini + ITENS_POR_PAGINA
     df_pag = df.iloc[ini:fim]
 
-    # ==========================================================================
-    # LINHA DO RESULTADO: texto à esquerda, botões Anterior/Próxima à direita
-    # (mesma linha de base, sem campo de página no meio)
-    # ==========================================================================
+    # LINHA DO RESULTADO + PAGINAÇÃO (mesma altura de 34px → alinhamento perfeito)
     col_titulo, col_prev, col_next = st.columns([6.0, 1.0, 1.0])
 
     with col_titulo:
@@ -360,9 +418,7 @@ def _lista_paginada(df, key_prefix):
             st.session_state[pag_key] = pagina + 1
             st.rerun()
 
-    # ==========================================================================
     # LISTA
-    # ==========================================================================
     linhas = "".join(_linha_html(row, idx, key_prefix) for idx, row in df_pag.iterrows())
 
     html = f"""
@@ -403,20 +459,15 @@ st.markdown('<div class="titulo-pagina">🏢 Consulta Situação Fornecedor</div
 
 aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 
-# ------------------------------------------------------------------------------
-# ABA 1 — Título + Busca + Botões na MESMA linha
-# ------------------------------------------------------------------------------
+# ABA 1
 with aba1:
     col_tit, col_nome, col_btn, col_limpar = st.columns([2.4, 3.0, 1.0, 1.0])
 
     with col_tit:
         st.markdown(
-            '<div class="sec-titulo" style="margin:0; border:none; padding:0;">'
-            'Digite o nome do fornecedor'
-            '</div>',
+            '<div class="sec-titulo">Digite o nome do fornecedor</div>',
             unsafe_allow_html=True
         )
-
     with col_nome:
         nome_digitado = st.text_input(
             "Nome do fornecedor",
@@ -424,10 +475,8 @@ with aba1:
             key="nome_busca",
             label_visibility="collapsed"
         )
-
     with col_btn:
         btn_buscar = st.button("Consultar", type="primary", use_container_width=True, key="btn_nome")
-
     with col_limpar:
         st.button("Limpar", type="secondary", use_container_width=True,
                   key="btn_limpar_nome", on_click=_limpar_aba_nome)
@@ -452,23 +501,17 @@ with aba1:
     else:
         st.info("Digite um nome e clique em **Consultar**.")
 
-# ------------------------------------------------------------------------------
-# ABA 2 — Título + Botões na MESMA linha
-# ------------------------------------------------------------------------------
+# ABA 2
 with aba2:
     col_tit2, col_btn_todos, col_limpar_todos = st.columns([4.8, 1.0, 1.0])
 
     with col_tit2:
         st.markdown(
-            '<div class="sec-titulo" style="margin:0; border:none; padding:0;">'
-            'Lista completa por regime tributário'
-            '</div>',
+            '<div class="sec-titulo">Lista completa por regime tributário</div>',
             unsafe_allow_html=True
         )
-
     with col_btn_todos:
         btn_todos = st.button("Carregar todos", type="primary", use_container_width=True, key="btn_todos")
-
     with col_limpar_todos:
         st.button("Limpar", type="secondary", use_container_width=True,
                   key="btn_limpar_todos", on_click=_limpar_aba_todos)
