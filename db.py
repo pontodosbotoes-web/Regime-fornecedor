@@ -20,7 +20,7 @@ def get_engine():
 
 
 # ==============================================================================
-# CONSULTA A — Busca por nome (aprovada)
+# CONSULTA A — Busca por nome (com ValorComprado)
 # ==============================================================================
 @st.cache_data(ttl=600)
 def consultar_por_nome(nome: str):
@@ -53,10 +53,20 @@ def consultar_por_nome(nome: str):
             WHERE m.TipoMov = '1.1'
         ),
         RegimeDoMovimento AS (
-            SELECT im.IdMov, MAX(im.PercICMS) AS MaxPercICMS, COUNT(*) AS QtdItens
+            SELECT
+                im.IdMov,
+                MAX(im.PercICMS) AS MaxPercICMS,
+                COUNT(*)         AS QtdItens,
+                SUM(
+                    (ISNULL(im.Qtd, 0) - ISNULL(im.QtdCancel, 0))
+                    / NULLIF(im.FatorConvUnid, 0)
+                    * ISNULL(p.CustoCompra2, 0)
+                ) AS ValorComprado
             FROM dbo.ItensMov AS im WITH (NOLOCK)
             INNER JOIN MovimentoMaisRecente AS mr
                 ON mr.IdMov = im.IdMov AND mr.rn = 1
+            LEFT JOIN dbo.Produtos AS p WITH (NOLOCK)
+                ON p.IdProduto = im.IdProduto
             GROUP BY im.IdMov
         )
         SELECT
@@ -69,7 +79,8 @@ def consultar_por_nome(nome: str):
                 WHEN r.MaxPercICMS >= 7 THEN 'Regime Normal'
                 WHEN r.QtdItens > 0     THEN 'Simples Nacional / Não Tributado'
                 ELSE                         'Não identificado'
-            END AS SituacaoTributaria
+            END AS SituacaoTributaria,
+            ISNULL(r.ValorComprado, 0) AS ValorComprado
         FROM FornecedoresCasados AS fc
         INNER JOIN MovimentoMaisRecente AS mr
             ON mr.CodCliFor = fc.CodCliFor AND mr.rn = 1
@@ -85,7 +96,7 @@ def consultar_por_nome(nome: str):
 
 
 # ==============================================================================
-# CONSULTA B — Lista todos por regime (aprovada)
+# CONSULTA B — Lista todos por regime (com ValorComprado)
 # ==============================================================================
 @st.cache_data(ttl=600)
 def consultar_todos_por_regime():
@@ -104,10 +115,20 @@ def consultar_todos_por_regime():
             WHERE m.TipoMov = '1.1'
         ),
         RegimeDoMovimento AS (
-            SELECT im.IdMov, MAX(im.PercICMS) AS MaxPercICMS, COUNT(*) AS QtdItens
+            SELECT
+                im.IdMov,
+                MAX(im.PercICMS) AS MaxPercICMS,
+                COUNT(*)         AS QtdItens,
+                SUM(
+                    (ISNULL(im.Qtd, 0) - ISNULL(im.QtdCancel, 0))
+                    / NULLIF(im.FatorConvUnid, 0)
+                    * ISNULL(p.CustoCompra2, 0)
+                ) AS ValorComprado
             FROM dbo.ItensMov AS im WITH (NOLOCK)
             INNER JOIN MovimentoMaisRecente AS mr
                 ON mr.IdMov = im.IdMov AND mr.rn = 1
+            LEFT JOIN dbo.Produtos AS p WITH (NOLOCK)
+                ON p.IdProduto = im.IdProduto
             GROUP BY im.IdMov
         )
         SELECT
@@ -120,7 +141,8 @@ def consultar_todos_por_regime():
                 WHEN r.MaxPercICMS >= 7 THEN 'Regime Normal'
                 WHEN r.QtdItens > 0     THEN 'Simples Nacional / Não Tributado'
                 ELSE                         'Não identificado'
-            END AS SituacaoTributaria
+            END AS SituacaoTributaria,
+            ISNULL(r.ValorComprado, 0) AS ValorComprado
         FROM dbo.Cli_For AS cf WITH (NOLOCK)
         INNER JOIN MovimentoMaisRecente AS mr
             ON mr.CodCliFor = cf.CodCliFor AND mr.rn = 1
