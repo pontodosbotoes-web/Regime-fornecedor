@@ -9,7 +9,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS GLOBAL (inclui regras responsivas para cards e barra de busca)
+# CSS GLOBAL
 # ==============================================================================
 st.markdown("""
     <style>
@@ -64,8 +64,58 @@ st.markdown("""
             border-bottom: 1px solid #334155;
         }
 
-        /* Cabeçalho da lista (desktop) — escondido no mobile via JS/CSS */
-        .cabecalho-lista { display: flex; }
+        /* ===================== LISTA DE FORNECEDORES ===================== */
+        .lista-wrap { width: 100%; }
+
+        .cabecalho-lista {
+            display: flex; align-items: center;
+            padding: 4px 14px 8px 14px;
+            color: #94A3B8; font-size: 0.75rem; font-weight: 700;
+            text-transform: uppercase;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 6px;
+        }
+
+        .row-card {
+            display: flex; align-items: center;
+            background-color: #111111;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin-bottom: 6px;
+            color: #F1F5F9;
+            font-size: 0.88rem;
+            transition: background-color 0.15s;
+        }
+        .row-card:hover { background-color: #1E293B; border-color: #475569; }
+
+        .row-card .col {
+            padding-right: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .row-card .acoes {
+            display: flex; gap: 6px; flex-shrink: 0;
+        }
+        .row-card .acoes > * { width: 110px; }
+
+        .btn-acao {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 32px; padding: 0 10px;
+            border-radius: 6px; border: none;
+            font-size: 0.78rem; font-weight: 600;
+            cursor: pointer; text-decoration: none;
+            box-sizing: border-box; white-space: nowrap; width: 100%;
+        }
+        .btn-copiar { background-color: #334155; color: #F1F5F9; }
+        .btn-copiar:hover { background-color: #475569; }
+        .btn-site { background-color: #3B82F6; color: #FFFFFF; }
+        .btn-site:hover { background-color: #2563EB; }
+
+        .badge-normal  { color: #22C55E; font-weight: 700; }
+        .badge-simples { color: #F59E0B; font-weight: 700; }
+        .badge-nao     { color: #EF4444; font-weight: 700; }
 
         /* ===================== RESPONSIVO (CELULAR) ===================== */
         @media (max-width: 640px) {
@@ -76,17 +126,46 @@ st.markdown("""
             }
             .titulo-pagina { font-size: 1.25rem; margin-bottom: 14px; }
 
-            /* Esconde o cabeçalho de colunas no celular (o cartão tem rótulos) */
+            /* Cabeçalho de colunas some; o cartão tem rótulos */
             .cabecalho-lista { display: none !important; }
 
-            /* Empilha as colunas dos cards e da barra de busca/botões */
+            /* Cards e barra de busca empilham */
             div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 8px !important; }
             div[data-testid="column"] { min-width: 46% !important; flex: 1 1 46% !important; }
-            /* Barra de busca e botões: cada um ocupa 100% (empilhado) */
             div[data-testid="column"]:has(input) { min-width: 100% !important; flex: 1 1 100% !important; }
-            div[data-testid="column"]:has(button) { min-width: 46% !important; flex: 1 1 46% !important; }
-
             div[data-testid="stButton"] button { font-size: 1rem !important; min-height: 44px; }
+
+            /* Linha vira cartão vertical */
+            .row-card {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 14px;
+                font-size: 0.92rem;
+            }
+            .row-card .col {
+                white-space: normal;
+                padding: 4px 0;
+                border-bottom: 1px dashed #334155;
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                overflow: visible;
+                text-overflow: clip;
+            }
+            .row-card .col::before {
+                content: attr(data-label);
+                color: #94A3B8;
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                flex-shrink: 0;
+            }
+            .row-card .acoes {
+                display: flex; gap: 8px; margin-top: 10px;
+                width: 100%;
+            }
+            .row-card .acoes > * { flex: 1; width: auto; }
+            .btn-acao { height: 44px; font-size: 0.85rem; }
         }
     </style>
 """, unsafe_allow_html=True)
@@ -135,99 +214,33 @@ def _formatar_cnpj(cnpj: str) -> str:
     return str(cnpj)
 
 
-def _badge_situacao(situacao: str) -> str:
+def _badge(situacao: str) -> str:
     if situacao == "Regime Normal":
-        return f'<span style="color:#22C55E; font-weight:700;">{situacao}</span>'
+        return f'<span class="badge-normal">{situacao}</span>'
     if situacao.startswith("Simples"):
-        return f'<span style="color:#F59E0B; font-weight:700;">{situacao}</span>'
-    return f'<span style="color:#EF4444; font-weight:700;">{situacao}</span>'
+        return f'<span class="badge-simples">{situacao}</span>'
+    return f'<span class="badge-nao">{situacao}</span>'
 
 
-def _linha_fornecedor_html(row, idx, key_prefix):
-    """Linha do fornecedor: horizontal no desktop, cartão vertical no celular."""
+def _linha_html(row, idx, key_prefix) -> str:
     cnpj_fmt = _formatar_cnpj(row["CPFCGCCLIFOR"])
     cnpj_limpo = "".join(filter(str.isdigit, str(row["CPFCGCCLIFOR"]))) or str(row["CPFCGCCLIFOR"])
-    badge = _badge_situacao(str(row["SituacaoTributaria"]))
     btn_id = f"btn-{key_prefix}-{idx}"
 
-    html = f"""
-    <style>
-        .row-card {{
-            display: flex; align-items: center;
-            background-color: #111111; border: 1px solid #334155; border-radius: 8px;
-            padding: 10px 14px; margin-bottom: 6px;
-            font-family: 'Source Sans Pro', sans-serif; color: #F1F5F9; font-size: 0.88rem;
-            transition: background-color 0.15s;
-        }}
-        .row-card:hover {{ background-color: #1E293B; border-color: #475569; }}
-        .col {{ padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-        .btn-acao {{
-            display: inline-flex; align-items: center; justify-content: center;
-            height: 32px; padding: 0 10px; border-radius: 6px; border: none;
-            font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none;
-            box-sizing: border-box; white-space: nowrap; width: 100%;
-        }}
-        .btn-copiar {{ background-color: #334155; color: #F1F5F9; }}
-        .btn-copiar:hover {{ background-color: #475569; }}
-        .btn-site {{ background-color: #3B82F6; color: #FFFFFF; }}
-        .btn-site:hover {{ background-color: #2563EB; }}
-
-        /* ============== MOBILE: vira cartão vertical ============== */
-        @media (max-width: 640px) {{
-            .row-card {{
-                flex-direction: column;
-                align-items: stretch;
-                padding: 12px 14px;
-                font-size: 0.92rem;
-            }}
-            .row-card .col {{
-                white-space: normal;
-                padding: 4px 0;
-                border-bottom: 1px dashed #334155;
-                display: flex;
-                justify-content: space-between;
-                gap: 10px;
-            }}
-            .row-card .col:last-of-type {{ border-bottom: none; }}
-            .row-card .col::before {{
-                content: attr(data-label);
-                color: #94A3B8;
-                font-size: 0.72rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                margin-right: 8px;
-                flex-shrink: 0;
-            }}
-            .row-card .acoes {{
-                display: flex; gap: 8px; margin-top: 8px;
-                width: 100%;
-            }}
-            .row-card .acoes > div {{ flex: 1; width: auto; margin: 0; }}
-            .btn-acao {{ height: 44px; font-size: 0.85rem; }}
-        }}
-    </style>
+    return f"""
     <div class="row-card">
         <div class="col" data-label="Código" style="flex: 0.7;">{row['CodCliFor']}</div>
         <div class="col" data-label="Nome" style="flex: 1.8;">{row['NomeCliFor']}</div>
         <div class="col" data-label="Razão Social" style="flex: 2.2;">{row['RazaoSocial']}</div>
         <div class="col" data-label="CNPJ" style="flex: 1.3; font-variant-numeric: tabular-nums;">{cnpj_fmt}</div>
         <div class="col" data-label="IE" style="flex: 1.0;">{row['RGIECLIFOR']}</div>
-        <div class="col" data-label="Situação" style="flex: 1.5;">{badge}</div>
-        <div class="acoes" style="display:flex; gap:6px;">
-            <div style="width:110px;">
-                <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{
-                    document.getElementById('{btn_id}').innerText = '✅ Copiado!';
-                    setTimeout(function(){{ document.getElementById('{btn_id}').innerText = '📋 Copiar'; }}, 1500);
-                }});">📋 Copiar</button>
-            </div>
-            <div style="width:110px;">
-                <a href="{URL_RECEITA_CNPJ}" target="_blank" class="btn-acao btn-site">🔗 Receita</a>
-            </div>
+        <div class="col" data-label="Situação" style="flex: 1.5;">{_badge(str(row['SituacaoTributaria']))}</div>
+        <div class="acoes">
+            <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{document.getElementById('{btn_id}').innerText='✅ Copiado!';setTimeout(function(){{document.getElementById('{btn_id}').innerText='📋 Copiar';}},1500);}});">📋 Copiar</button>
+            <a href="{URL_RECEITA_CNPJ}" target="_blank" class="btn-acao btn-site">🔗 Receita</a>
         </div>
     </div>
     """
-    # Altura maior no mobile (cartão vertical) via JS? Usamos altura generosa e deixamos rolar o iframe:
-    components.html(html, height=210, scrolling=False)
 
 
 def _lista_paginada(df, key_prefix):
@@ -245,22 +258,24 @@ def _lista_paginada(df, key_prefix):
 
     st.caption(f"Exibindo {ini + 1} a {min(fim, total)} de {total} fornecedores — Página {pagina} de {total_paginas}")
 
-    # Cabeçalho só no desktop (classe cabecalho-lista é escondida no mobile)
-    st.markdown(f"""
-    <div class="cabecalho-lista" style="align-items:center; padding: 4px 14px 8px 14px; color:#94A3B8; font-size:0.75rem; font-weight:700; text-transform:uppercase; border-bottom:1px solid #334155; margin-bottom:6px;">
-        <div style="flex: 0.7;">Código</div>
-        <div style="flex: 1.8;">Nome</div>
-        <div style="flex: 2.2;">Razão Social</div>
-        <div style="flex: 1.3;">CNPJ</div>
-        <div style="flex: 1.0;">IE</div>
-        <div style="flex: 1.5;">Situação</div>
-        <div style="width: 110px; margin-right:6px; text-align:center;">Copiar</div>
-        <div style="width: 110px; text-align:center;">Receita</div>
-    </div>
-    """, unsafe_allow_html=True)
+    linhas = "".join(_linha_html(row, idx, key_prefix) for idx, row in df_pag.iterrows())
 
-    for idx, row in df_pag.iterrows():
-        _linha_fornecedor_html(row, idx, key_prefix)
+    html = f"""
+    <div class="lista-wrap">
+        <div class="cabecalho-lista">
+            <div style="flex: 0.7;">Código</div>
+            <div style="flex: 1.8;">Nome</div>
+            <div style="flex: 2.2;">Razão Social</div>
+            <div style="flex: 1.3;">CNPJ</div>
+            <div style="flex: 1.0;">IE</div>
+            <div style="flex: 1.5;">Situação</div>
+            <div style="width: 110px; margin-right:6px; text-align:center;">Copiar</div>
+            <div style="width: 110px; text-align:center;">Receita</div>
+        </div>
+        {linhas}
+    </div>
+    """
+    st.markdown(html, unsafe_allow_html=True)
 
     st.write("")
     nav1, nav2, nav3 = st.columns([1, 2, 1])
