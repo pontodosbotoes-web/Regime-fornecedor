@@ -352,39 +352,32 @@ def _cards_resumo(df):
     simples = int((df["SituacaoTributaria"] == "Simples Nacional / Não Tributado").sum())
     nao_id = int((df["SituacaoTributaria"] == "Não identificado").sum())
 
-    # Somatório em R$ por regime (usa a nova coluna ValorComprado)
-    if "ValorComprado" in df.columns:
-        valor_total = float(df["ValorComprado"].fillna(0).sum())
-        valor_normal = float(df.loc[df["SituacaoTributaria"] == "Regime Normal", "ValorComprado"].fillna(0).sum())
-        valor_simples = float(df.loc[df["SituacaoTributaria"] == "Simples Nacional / Não Tributado", "ValorComprado"].fillna(0).sum())
-    else:
-        valor_total = valor_normal = valor_simples = 0.0
-
+    # ---------- LINHA 1: QUANTIDADE DE FORNECEDORES ----------
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        st.markdown(
-            _card("Total de Fornecedores", fmt_br(total), "azul",
-                  f"R$ {fmt_br(valor_total, 2)}"),
-            unsafe_allow_html=True
-        )
+        st.markdown(_card("Total de Fornecedores", fmt_br(total), "azul"), unsafe_allow_html=True)
     with c2:
-        st.markdown(
-            _card("Regime Normal", fmt_br(normal), "verde",
-                  f"{_pct(normal, total)} · R$ {fmt_br(valor_normal, 2)}"),
-            unsafe_allow_html=True
-        )
+        st.markdown(_card("Regime Normal", fmt_br(normal), "verde", _pct(normal, total)), unsafe_allow_html=True)
     with c3:
-        st.markdown(
-            _card("Simples / Não Tributado", fmt_br(simples), "ambar",
-                  f"{_pct(simples, total)} · R$ {fmt_br(valor_simples, 2)}"),
-            unsafe_allow_html=True
-        )
+        st.markdown(_card("Simples / Não Tributado", fmt_br(simples), "ambar", _pct(simples, total)), unsafe_allow_html=True)
     with c4:
-        st.markdown(
-            _card("Não identificado", fmt_br(nao_id), "vermelho", _pct(nao_id, total)),
-            unsafe_allow_html=True
-        )
+        st.markdown(_card("Não identificado", fmt_br(nao_id), "vermelho", _pct(nao_id, total)), unsafe_allow_html=True)
 
+    # ---------- LINHA 2: VALOR COMPRADO (R$) ----------
+    if "ValorComprado" not in df.columns:
+        return
+
+    valor_total = float(df["ValorComprado"].fillna(0).sum())
+    valor_normal = float(df.loc[df["SituacaoTributaria"] == "Regime Normal", "ValorComprado"].fillna(0).sum())
+    valor_simples = float(df.loc[df["SituacaoTributaria"] == "Simples Nacional / Não Tributado", "ValorComprado"].fillna(0).sum())
+
+    v1, v2, v3 = st.columns(3)
+    with v1:
+        st.markdown(_card("Total (R$)", f"R$ {fmt_br(valor_total, 2)}", "azul"), unsafe_allow_html=True)
+    with v2:
+        st.markdown(_card("Normal (R$)", f"R$ {fmt_br(valor_normal, 2)}", "verde", _pct(valor_normal, valor_total)), unsafe_allow_html=True)
+    with v3:
+        st.markdown(_card("Simples (R$)", f"R$ {fmt_br(valor_simples, 2)}", "ambar", _pct(valor_simples, valor_total)), unsafe_allow_html=True)
 
 def _texto_limpo(valor) -> str:
     if valor is None:
