@@ -99,25 +99,25 @@ st.markdown("""
         div[data-testid="stHorizontalBlock"] {
             align-items: center !important;
         }
-        div[data-testid="column"] {
-            padding-bottom: 0 !important;
-            vertical-align: middle !important;
+
+        div[data-testid="stMarkdownContainer"]:has(.barra-resultado) p {
+            margin-bottom: 0 !important;
         }
 
         /* ===================== BARRA DE RESULTADO ===================== */
-        /* Altura fixa idêntica à dos botões (34px) para alinhamento perfeito */
         .barra-resultado {
             display: flex; align-items: center; justify-content: space-between;
-            background-color: #0F131A; border: 1px solid #1E293B;
-            border-radius: 6px; padding: 0 12px;
-            height: 34px; line-height: 34px; margin: 0;
+            background-color: transparent;
+            border: none;
+            padding: 0; margin: 0;
+            /* sem height/line-height fixos: deixa o texto centralizar com o botão */
         }
-        .barra-resultado .titulo {
-            font-size: 0.95rem; font-weight: 800; color: #F8FAFC;
-        }
-        .barra-resultado .info {
-            font-size: 0.78rem; color: #94A3B8;
-        }
+        .barra-resultado .titulo { font-size: 0.95rem; font-weight: 800; color: #F8FAFC; }
+        .barra-resultado .info   { font-size: 0.78rem; color: #94A3B8; }
+
+        /* Alinha o wrapper do botão nativo ao centro (sem forçar a coluna a flex) */
+        div[data-testid="stHorizontalBlock"] { align-items: center !important; }
+        div[data-testid="stButton"] { margin-top: 0 !important; margin-bottom: 0 !important; }
 
         /* ===================== LISTA ===================== */
         .lista-wrap { width: 100%; margin-top: 4px; }
@@ -394,8 +394,9 @@ def _lista_paginada(df, key_prefix):
     fim = ini + ITENS_POR_PAGINA
     df_pag = df.iloc[ini:fim]
 
-    # LINHA DO RESULTADO + PAGINAÇÃO (mesma altura de 34px → alinhamento perfeito)
-    col_titulo, col_prev, col_next = st.columns([6.0, 1.0, 1.0])
+    # LINHA DO RESULTADO: texto + info à esquerda, botões à direita,
+    # tudo centralizado verticalmente pelo próprio Streamlit
+    col_titulo, col_prev, col_next = st.columns([6.0, 1.0, 1.0], vertical_alignment="center")
 
     with col_titulo:
         st.markdown(
