@@ -63,17 +63,6 @@ st.markdown("""
             margin-top: 20px; margin-bottom: 10px; padding-bottom: 6px;
             border-bottom: 1px solid #334155;
         }
-
-        .linha-fornecedor {
-            background-color: #111111; border: 1px solid #334155; border-radius: 8px;
-            padding: 10px 14px; margin-bottom: 8px;
-            font-size: 0.88rem; color: #F1F5F9;
-        }
-        .linha-fornecedor .campo { color: #94A3B8; font-size: 0.72rem; text-transform: uppercase; }
-        .linha-fornecedor .valor { color: #F1F5F9; font-weight: 600; }
-        .badge-normal { color: #22C55E; font-weight: 700; }
-        .badge-simples { color: #F59E0B; font-weight: 700; }
-        .badge-nao { color: #EF4444; font-weight: 700; }
     </style>
 """, unsafe_allow_html=True)
 
@@ -114,45 +103,102 @@ def _cards_resumo(df):
         st.markdown(_card("Não identificado", fmt_br(nao_id), "vermelho", _pct(nao_id, total)), unsafe_allow_html=True)
 
 
+# ----------------------------- NOVO BLOCO -----------------------------
+def _formatar_cnpj(cnpj: str) -> str:
+    """Formata CNPJ para 00.000.000/0000-00 (se tiver 14 dígitos)."""
+    digitos = "".join(filter(str.isdigit, str(cnpj)))
+    if len(digitos) == 14:
+        return f"{digitos[:2]}.{digitos[2:5]}.{digitos[5:8]}/{digitos[8:12]}-{digitos[12:]}"
+    return str(cnpj)
+
+
 def _badge_situacao(situacao: str) -> str:
     if situacao == "Regime Normal":
-        return f'<span class="badge-normal">{situacao}</span>'
+        return f'<span style="color:#22C55E; font-weight:700;">{situacao}</span>'
     if situacao.startswith("Simples"):
-        return f'<span class="badge-simples">{situacao}</span>'
-    return f'<span class="badge-nao">{situacao}</span>'
+        return f'<span style="color:#F59E0B; font-weight:700;">{situacao}</span>'
+    return f'<span style="color:#EF4444; font-weight:700;">{situacao}</span>'
 
 
-def _botao_copiar(cnpj: str, key: str):
-    """Botão de copiar CNPJ via clipboard (HTML/JS)."""
-    cnpj_js = cnpj.replace("'", "\\'")
+def _linha_fornecedor_html(row, idx, key_prefix):
+    """Renderiza uma linha completa (dados + 2 botões) em um único HTML alinhado."""
+    cnpj_fmt = _formatar_cnpj(row["CPFCGCCLIFOR"])
+    cnpj_limpo = "".join(filter(str.isdigit, str(row["CPFCGCCLIFOR"])))
+    if not cnpj_limpo:
+        cnpj_limpo = str(row["CPFCGCCLIFOR"])
+
+    badge = _badge_situacao(str(row["SituacaoTributaria"]))
+    btn_id = f"btn-{key_prefix}-{idx}"
+
     html = f"""
-    <button onclick="navigator.clipboard.writeText('{cnpj_js}').then(function(){{
-        var b=document.getElementById('btn-{key}'); b.innerText='✅ Copiado!';
-        setTimeout(function(){{ b.innerText='📋 Copiar CNPJ'; }}, 1500);
-    }});" id="btn-{key}"
-    style="width:100%; padding:6px 8px; border-radius:6px; border:none;
-           background:#334155; color:#F1F5F9; font-size:0.8rem; cursor:pointer;">
-        📋 Copiar CNPJ
-    </button>
+    <style>
+        .row-card {{
+            display: flex;
+            align-items: center;
+            background-color: #111111;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 6px;
+            font-family: 'Source Sans Pro', sans-serif;
+            color: #F1F5F9;
+            font-size: 0.88rem;
+            transition: background-color 0.15s;
+        }}
+        .row-card:hover {{
+            background-color: #1E293B;
+            border-color: #475569;
+        }}
+        .col {{
+            padding-right: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }}
+        .btn-acao {{
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+            white-space: nowrap;
+            width: 100%;
+        }}
+        .btn-copiar {{ background-color: #334155; color: #F1F5F9; }}
+        .btn-copiar:hover {{ background-color: #475569; }}
+        .btn-site {{ background-color: #3B82F6; color: #FFFFFF; }}
+        .btn-site:hover {{ background-color: #2563EB; }}
+    </style>
+    <div class="row-card">
+        <div class="col" style="flex: 0.7;">{row['CodCliFor']}</div>
+        <div class="col" style="flex: 1.8;">{row['NomeCliFor']}</div>
+        <div class="col" style="flex: 2.2;">{row['RazaoSocial']}</div>
+        <div class="col" style="flex: 1.3; font-variant-numeric: tabular-nums;">{cnpj_fmt}</div>
+        <div class="col" style="flex: 1.0;">{row['RGIECLIFOR']}</div>
+        <div class="col" style="flex: 1.5;">{badge}</div>
+        <div style="width: 110px; margin-right: 6px;">
+            <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{
+                document.getElementById('{btn_id}').innerText = '✅ Copiado!';
+                setTimeout(function(){{ document.getElementById('{btn_id}').innerText = '📋 Copiar'; }}, 1500);
+            }});">📋 Copiar</button>
+        </div>
+        <div style="width: 110px;">
+            <a href="{URL_RECEITA_CNPJ}" target="_blank" class="btn-acao btn-site">🔗 Receita</a>
+        </div>
+    </div>
     """
-    components.html(html, height=44)
-
-
-def _botao_site(key: str):
-    """Botão que abre o site da Receita Federal em nova aba."""
-    html = f"""
-    <a href="{URL_RECEITA_CNPJ}" target="_blank" id="link-{key}"
-       style="display:block; width:100%; padding:6px 8px; border-radius:6px;
-              background:#3B82F6; color:white; font-size:0.8rem; text-align:center;
-              text-decoration:none; box-sizing:border-box;">
-        🔗 Ir à Receita
-    </a>
-    """
-    components.html(html, height=44)
+    components.html(html, height=54)
 
 
 def _lista_paginada(df, key_prefix):
-    """Lista os fornecedores (10 por página) com botões Copiar CNPJ + Ir ao site."""
+    """Lista paginada (10 por página) com linha única em HTML por fornecedor."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -161,45 +207,40 @@ def _lista_paginada(df, key_prefix):
         st.session_state[pag_key] = 1
     pagina = st.session_state[pag_key]
 
-    # Cabeçalho da página
     ini = (pagina - 1) * ITENS_POR_PAGINA
     fim = ini + ITENS_POR_PAGINA
     df_pag = df.iloc[ini:fim]
 
     st.caption(f"Exibindo {ini + 1} a {min(fim, total)} de {total} fornecedores — Página {pagina} de {total_paginas}")
 
-    # Cabeçalho das colunas
-    cab = st.columns([0.7, 2.0, 2.2, 1.3, 1.1, 1.7, 1.0, 1.0])
-    for c, titulo in zip(cab, ["Código", "Nome", "Razão Social", "CNPJ", "IE", "Situação", "", ""]):
-        c.markdown(f"**{titulo}**")
+    # Cabeçalho alinhado com os flex da linha
+    st.markdown(f"""
+    <div style="display:flex; align-items:center; padding: 4px 14px 8px 14px; color:#94A3B8; font-size:0.75rem; font-weight:700; text-transform:uppercase; border-bottom:1px solid #334155; margin-bottom:6px;">
+        <div style="flex: 0.7;">Código</div>
+        <div style="flex: 1.8;">Nome</div>
+        <div style="flex: 2.2;">Razão Social</div>
+        <div style="flex: 1.3;">CNPJ</div>
+        <div style="flex: 1.0;">IE</div>
+        <div style="flex: 1.5;">Situação</div>
+        <div style="width: 110px; margin-right:6px; text-align:center;">Copiar</div>
+        <div style="width: 110px; text-align:center;">Receita</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    # Linhas
     for idx, row in df_pag.iterrows():
-        cols = st.columns([0.7, 2.0, 2.2, 1.3, 1.1, 1.7, 1.0, 1.0])
-        cols[0].write(str(row["CodCliFor"]))
-        cols[1].write(str(row["NomeCliFor"]))
-        cols[2].write(str(row["RazaoSocial"]))
-        cols[3].write(str(row["CPFCGCCLIFOR"]))
-        cols[4].write(str(row["RGIECLIFOR"]))
-        cols[5].markdown(_badge_situacao(str(row["SituacaoTributaria"])), unsafe_allow_html=True)
-        with cols[6]:
-            _botao_copiar(str(row["CPFCGCCLIFOR"]), f"{key_prefix}_{idx}")
-        with cols[7]:
-            _botao_site(f"{key_prefix}_{idx}")
+        _linha_fornecedor_html(row, idx, key_prefix)
 
-    # Navegação de páginas
     st.write("")
     nav1, nav2, nav3 = st.columns([1, 2, 1])
     with nav1:
-        if st.button("⬅️ Anterior", key=f"{key_prefix}_prev",
-                     disabled=(pagina <= 1), use_container_width=True):
+        if st.button("⬅️ Anterior", key=f"{key_prefix}_prev", disabled=(pagina <= 1), use_container_width=True):
             st.session_state[pag_key] = pagina - 1
             st.rerun()
     with nav3:
-        if st.button("Próxima ➡️", key=f"{key_prefix}_next",
-                     disabled=(pagina >= total_paginas), use_container_width=True):
+        if st.button("Próxima ➡️", key=f"{key_prefix}_next", disabled=(pagina >= total_paginas), use_container_width=True):
             st.session_state[pag_key] = pagina + 1
             st.rerun()
+# --------------------------- FIM DO NOVO BLOCO ---------------------------
 
 
 def _limpar_aba_nome():
