@@ -9,7 +9,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS
+# CSS GLOBAL (inclui regras responsivas para cards e barra de busca)
 # ==============================================================================
 st.markdown("""
     <style>
@@ -63,6 +63,31 @@ st.markdown("""
             margin-top: 20px; margin-bottom: 10px; padding-bottom: 6px;
             border-bottom: 1px solid #334155;
         }
+
+        /* Cabeçalho da lista (desktop) — escondido no mobile via JS/CSS */
+        .cabecalho-lista { display: flex; }
+
+        /* ===================== RESPONSIVO (CELULAR) ===================== */
+        @media (max-width: 640px) {
+            .block-container {
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+                padding-top: 1rem !important;
+            }
+            .titulo-pagina { font-size: 1.25rem; margin-bottom: 14px; }
+
+            /* Esconde o cabeçalho de colunas no celular (o cartão tem rótulos) */
+            .cabecalho-lista { display: none !important; }
+
+            /* Empilha as colunas dos cards e da barra de busca/botões */
+            div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 8px !important; }
+            div[data-testid="column"] { min-width: 46% !important; flex: 1 1 46% !important; }
+            /* Barra de busca e botões: cada um ocupa 100% (empilhado) */
+            div[data-testid="column"]:has(input) { min-width: 100% !important; flex: 1 1 100% !important; }
+            div[data-testid="column"]:has(button) { min-width: 46% !important; flex: 1 1 46% !important; }
+
+            div[data-testid="stButton"] button { font-size: 1rem !important; min-height: 44px; }
+        }
     </style>
 """, unsafe_allow_html=True)
 
@@ -103,9 +128,7 @@ def _cards_resumo(df):
         st.markdown(_card("Não identificado", fmt_br(nao_id), "vermelho", _pct(nao_id, total)), unsafe_allow_html=True)
 
 
-# ----------------------------- NOVO BLOCO -----------------------------
 def _formatar_cnpj(cnpj: str) -> str:
-    """Formata CNPJ para 00.000.000/0000-00 (se tiver 14 dígitos)."""
     digitos = "".join(filter(str.isdigit, str(cnpj)))
     if len(digitos) == 14:
         return f"{digitos[:2]}.{digitos[2:5]}.{digitos[5:8]}/{digitos[8:12]}-{digitos[12:]}"
@@ -121,84 +144,93 @@ def _badge_situacao(situacao: str) -> str:
 
 
 def _linha_fornecedor_html(row, idx, key_prefix):
-    """Renderiza uma linha completa (dados + 2 botões) em um único HTML alinhado."""
+    """Linha do fornecedor: horizontal no desktop, cartão vertical no celular."""
     cnpj_fmt = _formatar_cnpj(row["CPFCGCCLIFOR"])
-    cnpj_limpo = "".join(filter(str.isdigit, str(row["CPFCGCCLIFOR"])))
-    if not cnpj_limpo:
-        cnpj_limpo = str(row["CPFCGCCLIFOR"])
-
+    cnpj_limpo = "".join(filter(str.isdigit, str(row["CPFCGCCLIFOR"]))) or str(row["CPFCGCCLIFOR"])
     badge = _badge_situacao(str(row["SituacaoTributaria"]))
     btn_id = f"btn-{key_prefix}-{idx}"
 
     html = f"""
     <style>
         .row-card {{
-            display: flex;
-            align-items: center;
-            background-color: #111111;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 6px;
-            font-family: 'Source Sans Pro', sans-serif;
-            color: #F1F5F9;
-            font-size: 0.88rem;
+            display: flex; align-items: center;
+            background-color: #111111; border: 1px solid #334155; border-radius: 8px;
+            padding: 10px 14px; margin-bottom: 6px;
+            font-family: 'Source Sans Pro', sans-serif; color: #F1F5F9; font-size: 0.88rem;
             transition: background-color 0.15s;
         }}
-        .row-card:hover {{
-            background-color: #1E293B;
-            border-color: #475569;
-        }}
-        .col {{
-            padding-right: 12px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }}
+        .row-card:hover {{ background-color: #1E293B; border-color: #475569; }}
+        .col {{ padding-right: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
         .btn-acao {{
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 32px;
-            padding: 0 10px;
-            border-radius: 6px;
-            border: none;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            box-sizing: border-box;
-            white-space: nowrap;
-            width: 100%;
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 32px; padding: 0 10px; border-radius: 6px; border: none;
+            font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none;
+            box-sizing: border-box; white-space: nowrap; width: 100%;
         }}
         .btn-copiar {{ background-color: #334155; color: #F1F5F9; }}
         .btn-copiar:hover {{ background-color: #475569; }}
         .btn-site {{ background-color: #3B82F6; color: #FFFFFF; }}
         .btn-site:hover {{ background-color: #2563EB; }}
+
+        /* ============== MOBILE: vira cartão vertical ============== */
+        @media (max-width: 640px) {{
+            .row-card {{
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 14px;
+                font-size: 0.92rem;
+            }}
+            .row-card .col {{
+                white-space: normal;
+                padding: 4px 0;
+                border-bottom: 1px dashed #334155;
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+            }}
+            .row-card .col:last-of-type {{ border-bottom: none; }}
+            .row-card .col::before {{
+                content: attr(data-label);
+                color: #94A3B8;
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                margin-right: 8px;
+                flex-shrink: 0;
+            }}
+            .row-card .acoes {{
+                display: flex; gap: 8px; margin-top: 8px;
+                width: 100%;
+            }}
+            .row-card .acoes > div {{ flex: 1; width: auto; margin: 0; }}
+            .btn-acao {{ height: 44px; font-size: 0.85rem; }}
+        }}
     </style>
     <div class="row-card">
-        <div class="col" style="flex: 0.7;">{row['CodCliFor']}</div>
-        <div class="col" style="flex: 1.8;">{row['NomeCliFor']}</div>
-        <div class="col" style="flex: 2.2;">{row['RazaoSocial']}</div>
-        <div class="col" style="flex: 1.3; font-variant-numeric: tabular-nums;">{cnpj_fmt}</div>
-        <div class="col" style="flex: 1.0;">{row['RGIECLIFOR']}</div>
-        <div class="col" style="flex: 1.5;">{badge}</div>
-        <div style="width: 110px; margin-right: 6px;">
-            <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{
-                document.getElementById('{btn_id}').innerText = '✅ Copiado!';
-                setTimeout(function(){{ document.getElementById('{btn_id}').innerText = '📋 Copiar'; }}, 1500);
-            }});">📋 Copiar</button>
-        </div>
-        <div style="width: 110px;">
-            <a href="{URL_RECEITA_CNPJ}" target="_blank" class="btn-acao btn-site">🔗 Receita</a>
+        <div class="col" data-label="Código" style="flex: 0.7;">{row['CodCliFor']}</div>
+        <div class="col" data-label="Nome" style="flex: 1.8;">{row['NomeCliFor']}</div>
+        <div class="col" data-label="Razão Social" style="flex: 2.2;">{row['RazaoSocial']}</div>
+        <div class="col" data-label="CNPJ" style="flex: 1.3; font-variant-numeric: tabular-nums;">{cnpj_fmt}</div>
+        <div class="col" data-label="IE" style="flex: 1.0;">{row['RGIECLIFOR']}</div>
+        <div class="col" data-label="Situação" style="flex: 1.5;">{badge}</div>
+        <div class="acoes" style="display:flex; gap:6px;">
+            <div style="width:110px;">
+                <button id="{btn_id}" class="btn-acao btn-copiar" onclick="navigator.clipboard.writeText('{cnpj_limpo}').then(function(){{
+                    document.getElementById('{btn_id}').innerText = '✅ Copiado!';
+                    setTimeout(function(){{ document.getElementById('{btn_id}').innerText = '📋 Copiar'; }}, 1500);
+                }});">📋 Copiar</button>
+            </div>
+            <div style="width:110px;">
+                <a href="{URL_RECEITA_CNPJ}" target="_blank" class="btn-acao btn-site">🔗 Receita</a>
+            </div>
         </div>
     </div>
     """
-    components.html(html, height=54)
+    # Altura maior no mobile (cartão vertical) via JS? Usamos altura generosa e deixamos rolar o iframe:
+    components.html(html, height=210, scrolling=False)
 
 
 def _lista_paginada(df, key_prefix):
-    """Lista paginada (10 por página) com linha única em HTML por fornecedor."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -213,9 +245,9 @@ def _lista_paginada(df, key_prefix):
 
     st.caption(f"Exibindo {ini + 1} a {min(fim, total)} de {total} fornecedores — Página {pagina} de {total_paginas}")
 
-    # Cabeçalho alinhado com os flex da linha
+    # Cabeçalho só no desktop (classe cabecalho-lista é escondida no mobile)
     st.markdown(f"""
-    <div style="display:flex; align-items:center; padding: 4px 14px 8px 14px; color:#94A3B8; font-size:0.75rem; font-weight:700; text-transform:uppercase; border-bottom:1px solid #334155; margin-bottom:6px;">
+    <div class="cabecalho-lista" style="align-items:center; padding: 4px 14px 8px 14px; color:#94A3B8; font-size:0.75rem; font-weight:700; text-transform:uppercase; border-bottom:1px solid #334155; margin-bottom:6px;">
         <div style="flex: 0.7;">Código</div>
         <div style="flex: 1.8;">Nome</div>
         <div style="flex: 2.2;">Razão Social</div>
@@ -240,7 +272,6 @@ def _lista_paginada(df, key_prefix):
         if st.button("Próxima ➡️", key=f"{key_prefix}_next", disabled=(pagina >= total_paginas), use_container_width=True):
             st.session_state[pag_key] = pagina + 1
             st.rerun()
-# --------------------------- FIM DO NOVO BLOCO ---------------------------
 
 
 def _limpar_aba_nome():
@@ -263,9 +294,6 @@ st.markdown('<div class="titulo-pagina">🏢 Consulta Situação Fornecedor</div
 
 aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 
-# ------------------------------------------------------------------------------
-# ABA 1
-# ------------------------------------------------------------------------------
 with aba1:
     st.markdown('<div class="sec-titulo">Digite o nome do fornecedor (ou parte do nome)</div>', unsafe_allow_html=True)
 
@@ -304,9 +332,6 @@ with aba1:
     else:
         st.info("Digite um nome e clique em **Consultar**.")
 
-# ------------------------------------------------------------------------------
-# ABA 2
-# ------------------------------------------------------------------------------
 with aba2:
     st.markdown('<div class="sec-titulo">Lista completa por regime tributário</div>', unsafe_allow_html=True)
 
