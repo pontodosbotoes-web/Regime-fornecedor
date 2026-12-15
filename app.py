@@ -9,7 +9,7 @@ URL_RECEITA_CNPJ = "https://servicos.receitafederal.gov.br/servico/certidoes/#/h
 ITENS_POR_PAGINA = 10
 
 # ==============================================================================
-# CSS GLOBAL
+# CSS GLOBAL — COMPACTO PARA CABER NA TELA
 # ==============================================================================
 st.markdown("""
     <style>
@@ -18,19 +18,55 @@ st.markdown("""
         footer {visibility: hidden;}
 
         .block-container {
-            padding-top: 2rem !important;
-            padding-bottom: 0rem !important;
-            padding-left: 1.5rem !important;
-            padding-right: 1.5rem !important;
+            padding-top: 0.6rem !important;
+            padding-bottom: 0.2rem !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+            max-width: 100% !important;
         }
 
         .titulo-pagina {
-            font-size: 1.6rem; font-weight: bold; text-align: center;
-            margin-top: 0px; margin-bottom: 25px; color: #F1F5F9;
+            font-size: 1.15rem; font-weight: 800; text-align: center;
+            margin: 0 0 6px 0; color: #F1F5F9; letter-spacing: 0.02em;
         }
 
+        /* Abas mais compactas */
+        .stTabs [data-baseweb="tab-list"] { gap: 4px; }
+        .stTabs [data-baseweb="tab"] {
+            padding: 4px 12px; font-size: 0.9rem; height: 32px;
+        }
+        .stTabs [data-baseweb="tab-panel"] { padding-top: 6px; }
+
+        /* Subtítulo de seção menor */
+        .sec-titulo {
+            font-size: 0.9rem; font-weight: 700; color: #F1F5F9;
+            margin: 6px 0 4px 0; padding-bottom: 3px;
+            border-bottom: 1px solid #334155;
+        }
+
+        /* Cards compactos */
+        .card-metrica {
+            background-color: #111111; border-radius: 6px;
+            padding: 8px 12px; border: 1px solid #334155; border-left: 3px solid #3B82F6;
+        }
+        .card-metrica .rotulo {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
+            text-transform: uppercase; color: #94A3B8; margin-bottom: 2px;
+        }
+        .card-metrica .valor { font-size: 1.05rem; font-weight: 800; color: #F1F5F9; }
+        .card-metrica .valor .pct {
+            font-size: 0.78rem; font-weight: 600; color: #94A3B8; margin-left: 4px;
+        }
+        .card-metrica.verde    { border-left-color: #22C55E; }
+        .card-metrica.ambar    { border-left-color: #F59E0B; }
+        .card-metrica.vermelho { border-left-color: #EF4444; }
+        .card-metrica.azul     { border-left-color: #3B82F6; }
+
+        /* Botões de ação compactos */
         div[data-testid="stButton"] button {
-            width: 100% !important; border-radius: 6px !important; font-size: 0.9rem !important;
+            width: 100% !important; border-radius: 5px !important;
+            font-size: 0.85rem !important; min-height: 32px !important;
+            padding: 2px 8px !important;
         }
         button[kind="primary"] {
             background-color: #3B82F6 !important; color: white !important; border: none !important;
@@ -41,72 +77,39 @@ st.markdown("""
         }
         button[kind="secondary"]:hover { background-color: #475569 !important; }
 
-        .card-metrica {
-            background-color: #111111; border-radius: 8px; padding: 14px 16px;
-            border: 1px solid #334155; border-left: 4px solid #3B82F6;
-        }
-        .card-metrica .rotulo {
-            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
-            text-transform: uppercase; color: #94A3B8; margin-bottom: 6px;
-        }
-        .card-metrica .valor { font-size: 1.3rem; font-weight: 800; color: #F1F5F9; }
-        .card-metrica .valor .pct {
-            font-size: 0.95rem; font-weight: 600; color: #94A3B8; margin-left: 6px;
-        }
-        .card-metrica.verde    { border-left-color: #22C55E; }
-        .card-metrica.ambar    { border-left-color: #F59E0B; }
-        .card-metrica.vermelho { border-left-color: #EF4444; }
-        .card-metrica.azul     { border-left-color: #3B82F6; }
+        .stTextInput input { height: 34px !important; }
 
-        .sec-titulo {
-            font-size: 1.05rem; font-weight: 700; color: #F1F5F9;
-            margin-top: 20px; margin-bottom: 10px; padding-bottom: 6px;
-            border-bottom: 1px solid #334155;
-        }
-
-        /* ===================== LISTA DE FORNECEDORES ===================== */
-        .lista-wrap { width: 100%; }
-
+        /* Cabeçalho da lista (desktop) */
         .cabecalho-lista {
             display: flex; align-items: center;
-            padding: 4px 14px 8px 14px;
-            color: #94A3B8; font-size: 0.75rem; font-weight: 700;
-            text-transform: uppercase;
-            border-bottom: 1px solid #334155;
-            margin-bottom: 6px;
+            padding: 2px 10px 4px 10px;
+            color: #94A3B8; font-size: 0.65rem; font-weight: 700;
+            text-transform: uppercase; border-bottom: 1px solid #334155;
+            margin-bottom: 4px;
         }
 
+        /* Linha do fornecedor — compacta no desktop */
         .row-card {
             display: flex; align-items: center;
-            background-color: #111111;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 8px 14px;
-            margin-bottom: 6px;
-            color: #F1F5F9;
-            font-size: 0.88rem;
+            background-color: #111111; border: 1px solid #334155;
+            border-radius: 5px; padding: 5px 10px; margin-bottom: 4px;
+            color: #F1F5F9; font-size: 0.78rem;
             transition: background-color 0.15s;
         }
         .row-card:hover { background-color: #1E293B; border-color: #475569; }
-
         .row-card .col {
-            padding-right: 12px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            padding-right: 8px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
         }
-        .row-card .acoes {
-            display: flex; gap: 6px; flex-shrink: 0;
-        }
-        .row-card .acoes > * { width: 110px; }
+        .row-card .acoes { display: flex; gap: 4px; flex-shrink: 0; }
+        .row-card .acoes > * { width: 90px; }
 
         .btn-acao {
             display: inline-flex; align-items: center; justify-content: center;
-            height: 32px; padding: 0 10px;
-            border-radius: 6px; border: none;
-            font-size: 0.78rem; font-weight: 600;
-            cursor: pointer; text-decoration: none;
-            box-sizing: border-box; white-space: nowrap; width: 100%;
+            height: 26px; padding: 0 6px; border-radius: 4px; border: none;
+            font-size: 0.7rem; font-weight: 600; cursor: pointer;
+            text-decoration: none; box-sizing: border-box;
+            white-space: nowrap; width: 100%;
         }
         .btn-copiar { background-color: #334155; color: #F1F5F9; }
         .btn-copiar:hover { background-color: #475569; }
@@ -117,55 +120,41 @@ st.markdown("""
         .badge-simples { color: #F59E0B; font-weight: 700; }
         .badge-nao     { color: #EF4444; font-weight: 700; }
 
+        /* Navegação de páginas compacta */
+        div[data-testid="stButton"] button[kind="secondary"] { min-height: 30px !important; }
+
         /* ===================== RESPONSIVO (CELULAR) ===================== */
         @media (max-width: 640px) {
             .block-container {
-                padding-left: 0.75rem !important;
-                padding-right: 0.75rem !important;
-                padding-top: 1rem !important;
+                padding-left: 0.6rem !important; padding-right: 0.6rem !important;
+                padding-top: 0.4rem !important;
             }
-            .titulo-pagina { font-size: 1.25rem; margin-bottom: 14px; }
-
-            /* Cabeçalho de colunas some; o cartão tem rótulos */
+            .titulo-pagina { font-size: 1rem; margin-bottom: 6px; }
             .cabecalho-lista { display: none !important; }
 
-            /* Cards e barra de busca empilham */
-            div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 8px !important; }
+            div[data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: 6px !important; }
             div[data-testid="column"] { min-width: 46% !important; flex: 1 1 46% !important; }
             div[data-testid="column"]:has(input) { min-width: 100% !important; flex: 1 1 100% !important; }
-            div[data-testid="stButton"] button { font-size: 1rem !important; min-height: 44px; }
+            div[data-testid="stButton"] button { font-size: 0.95rem !important; min-height: 44px; }
 
-            /* Linha vira cartão vertical */
             .row-card {
-                flex-direction: column;
-                align-items: stretch;
-                padding: 12px 14px;
-                font-size: 0.92rem;
+                flex-direction: column; align-items: stretch;
+                padding: 8px 10px; font-size: 0.88rem;
             }
             .row-card .col {
-                white-space: normal;
-                padding: 4px 0;
+                white-space: normal; padding: 3px 0;
                 border-bottom: 1px dashed #334155;
-                display: flex;
-                justify-content: space-between;
-                gap: 10px;
-                overflow: visible;
-                text-overflow: clip;
+                display: flex; justify-content: space-between; gap: 8px;
+                overflow: visible; text-overflow: clip;
             }
             .row-card .col::before {
                 content: attr(data-label);
-                color: #94A3B8;
-                font-size: 0.72rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                flex-shrink: 0;
+                color: #94A3B8; font-size: 0.65rem; font-weight: 700;
+                text-transform: uppercase; flex-shrink: 0;
             }
-            .row-card .acoes {
-                display: flex; gap: 8px; margin-top: 10px;
-                width: 100%;
-            }
+            .row-card .acoes { display: flex; gap: 6px; margin-top: 8px; width: 100%; }
             .row-card .acoes > * { flex: 1; width: auto; }
-            .btn-acao { height: 44px; font-size: 0.85rem; }
+            .btn-acao { height: 42px; font-size: 0.82rem; }
         }
     </style>
 """, unsafe_allow_html=True)
@@ -177,9 +166,9 @@ st.markdown("""
 def _card(rotulo, valor, cor="azul", pct=""):
     pct_html = f'<span class="pct">({pct})</span>' if pct else ""
     return f'''
-    <div class="card-metrica {cor}" style="padding:18px 20px;">
+    <div class="card-metrica {cor}">
         <div class="rotulo">{rotulo}</div>
-        <div class="valor" style="font-size:1.5rem;">{valor}{pct_html}</div>
+        <div class="valor">{valor}{pct_html}</div>
     </div>
     '''
 
@@ -244,6 +233,7 @@ def _linha_html(row, idx, key_prefix) -> str:
 
 
 def _lista_paginada(df, key_prefix):
+    """Lista paginada com um único components.html e auto-ajuste de altura via JS."""
     total = len(df)
     total_paginas = max(1, (total + ITENS_POR_PAGINA - 1) // ITENS_POR_PAGINA)
 
@@ -261,7 +251,57 @@ def _lista_paginada(df, key_prefix):
     linhas = "".join(_linha_html(row, idx, key_prefix) for idx, row in df_pag.iterrows())
 
     html = f"""
-    <div class="lista-wrap">
+    <style>
+        * {{ box-sizing: border-box; }}
+        body {{ margin: 0; padding: 0; background: transparent; font-family: 'Source Sans Pro', sans-serif; }}
+        .lista-wrap {{ width: 100%; }}
+        .cabecalho-lista {{
+            display: flex; align-items: center;
+            padding: 2px 10px 4px 10px; color: #94A3B8; font-size: 0.65rem; font-weight: 700;
+            text-transform: uppercase; border-bottom: 1px solid #334155; margin-bottom: 4px;
+        }}
+        .row-card {{
+            display: flex; align-items: center;
+            background-color: #111111; border: 1px solid #334155; border-radius: 5px;
+            padding: 5px 10px; margin-bottom: 4px; color: #F1F5F9; font-size: 0.78rem;
+            transition: background-color 0.15s;
+        }}
+        .row-card:hover {{ background-color: #1E293B; border-color: #475569; }}
+        .row-card .col {{ padding-right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+        .row-card .acoes {{ display: flex; gap: 4px; flex-shrink: 0; }}
+        .row-card .acoes > * {{ width: 90px; }}
+        .btn-acao {{
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 26px; padding: 0 6px; border-radius: 4px; border: none;
+            font-size: 0.7rem; font-weight: 600; cursor: pointer;
+            text-decoration: none; white-space: nowrap; width: 100%;
+        }}
+        .btn-copiar {{ background-color: #334155; color: #F1F5F9; }}
+        .btn-copiar:hover {{ background-color: #475569; }}
+        .btn-site {{ background-color: #3B82F6; color: #FFFFFF; }}
+        .btn-site:hover {{ background-color: #2563EB; }}
+        .badge-normal  {{ color: #22C55E; font-weight: 700; }}
+        .badge-simples {{ color: #F59E0B; font-weight: 700; }}
+        .badge-nao     {{ color: #EF4444; font-weight: 700; }}
+
+        @media (max-width: 640px) {{
+            .cabecalho-lista {{ display: none !important; }}
+            .row-card {{ flex-direction: column; align-items: stretch; padding: 8px 10px; font-size: 0.88rem; }}
+            .row-card .col {{
+                white-space: normal; padding: 3px 0; border-bottom: 1px dashed #334155;
+                display: flex; justify-content: space-between; gap: 8px;
+                overflow: visible; text-overflow: clip;
+            }}
+            .row-card .col::before {{
+                content: attr(data-label); color: #94A3B8; font-size: 0.65rem;
+                font-weight: 700; text-transform: uppercase; flex-shrink: 0;
+            }}
+            .row-card .acoes {{ display: flex; gap: 6px; margin-top: 8px; width: 100%; }}
+            .row-card .acoes > * {{ flex: 1; width: auto; }}
+            .btn-acao {{ height: 42px; font-size: 0.82rem; }}
+        }}
+    </style>
+    <div class="lista-wrap" id="lista-wrap">
         <div class="cabecalho-lista">
             <div style="flex: 0.7;">Código</div>
             <div style="flex: 1.8;">Nome</div>
@@ -269,13 +309,23 @@ def _lista_paginada(df, key_prefix):
             <div style="flex: 1.3;">CNPJ</div>
             <div style="flex: 1.0;">IE</div>
             <div style="flex: 1.5;">Situação</div>
-            <div style="width: 110px; margin-right:6px; text-align:center;">Copiar</div>
-            <div style="width: 110px; text-align:center;">Receita</div>
+            <div style="width: 90px; margin-right:4px; text-align:center;">Copiar</div>
+            <div style="width: 90px; text-align:center;">Receita</div>
         </div>
         {linhas}
     </div>
+    <script>
+        // Auto-ajusta a altura do iframe conforme o conteúdo real (desktop ou mobile)
+        function ajustarAltura() {{
+            const h = document.getElementById('lista-wrap').scrollHeight + 6;
+            window.parent.postMessage({{type: 'streamlit:setFrameHeight', height: h}}, '*');
+        }}
+        ajustarAltura();
+        window.addEventListener('resize', ajustarAltura);
+        new ResizeObserver(ajustarAltura).observe(document.getElementById('lista-wrap'));
+    </script>
     """
-    st.markdown(html, unsafe_allow_html=True)
+    components.html(html, height=100, scrolling=False)
 
     st.write("")
     nav1, nav2, nav3 = st.columns([1, 2, 1])
