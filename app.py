@@ -68,10 +68,11 @@ st.markdown("""
             font-weight: 800;
             color: #F1F5F9;
         }
-        .card-metrica .subtexto {
-            font-size: 0.78rem;
+        .card-metrica .valor .pct {
+            font-size: 0.95rem;
+            font-weight: 600;
             color: #94A3B8;
-            margin-top: 4px;
+            margin-left: 6px;
         }
         .card-metrica.verde    { border-left-color: #22C55E; }
         .card-metrica.ambar    { border-left-color: #F59E0B; }
@@ -94,13 +95,13 @@ st.markdown("""
 # ==============================================================================
 # HELPERS DE EXIBIÇÃO
 # ==============================================================================
-def _card(rotulo, valor, cor="azul", subtexto=""):
-    sub = f'<div class="subtexto">{subtexto}</div>' if subtexto else ""
+def _card(rotulo, valor, cor="azul", pct=""):
+    """Card executivo: valor à esquerda e percentual entre parênteses ao lado."""
+    pct_html = f'<span class="pct">({pct})</span>' if pct else ""
     return f'''
     <div class="card-metrica {cor}" style="padding:18px 20px;">
         <div class="rotulo">{rotulo}</div>
-        <div class="valor" style="font-size:1.5rem;">{valor}</div>
-        {sub}
+        <div class="valor" style="font-size:1.5rem;">{valor}{pct_html}</div>
     </div>
     '''
 
@@ -122,17 +123,17 @@ def _cards_resumo(df):
         st.markdown(_card("Total de Fornecedores", fmt_br(total), "azul"), unsafe_allow_html=True)
     with c2:
         st.markdown(
-            _card("Regime Normal", fmt_br(normal), "verde", f"{_pct(normal, total)} do total"),
+            _card("Regime Normal", fmt_br(normal), "verde", _pct(normal, total)),
             unsafe_allow_html=True
         )
     with c3:
         st.markdown(
-            _card("Simples / Não Tributado", fmt_br(simples), "ambar", f"{_pct(simples, total)} do total"),
+            _card("Simples / Não Tributado", fmt_br(simples), "ambar", _pct(simples, total)),
             unsafe_allow_html=True
         )
     with c4:
         st.markdown(
-            _card("Não identificado", fmt_br(nao_id), "vermelho", f"{_pct(nao_id, total)} do total"),
+            _card("Não identificado", fmt_br(nao_id), "vermelho", _pct(nao_id, total)),
             unsafe_allow_html=True
         )
 
@@ -164,14 +165,16 @@ def _grade(df):
 
 
 def _limpar_aba_nome():
-    """Reseta a aba de consulta por nome para o estado inicial."""
-    for chave in ("df_nome", "nome_atual", "nome_busca"):
-        if chave in st.session_state:
-            del st.session_state[chave]
+    """Reseta a aba de consulta por nome: limpa texto digitado e resultado."""
+    st.session_state["nome_busca"] = ""      # apaga o que está digitado no campo
+    if "df_nome" in st.session_state:
+        del st.session_state["df_nome"]
+    if "nome_atual" in st.session_state:
+        del st.session_state["nome_atual"]
 
 
 def _limpar_aba_todos():
-    """Reseta a aba de todos por regime para o estado inicial."""
+    """Reseta a aba de todos por regime."""
     if "df_todos" in st.session_state:
         del st.session_state["df_todos"]
 
@@ -184,7 +187,7 @@ st.markdown('<div class="titulo-pagina">🏢 Consulta Situação Fornecedor</div
 aba1, aba2 = st.tabs(["🔎 Consulta por Nome", "📋 Todos por Regime"])
 
 # ------------------------------------------------------------------------------
-# ABA 1 — Consulta por nome (campo de digitação + limpar)
+# ABA 1 — Consulta por nome
 # ------------------------------------------------------------------------------
 with aba1:
     st.markdown('<div class="sec-titulo">Digite o nome do fornecedor (ou parte do nome)</div>', unsafe_allow_html=True)
@@ -229,7 +232,7 @@ with aba1:
         st.info("Digite um nome e clique em **Consultar**.")
 
 # ------------------------------------------------------------------------------
-# ABA 2 — Todos por regime (carregar + limpar)
+# ABA 2 — Todos por regime
 # ------------------------------------------------------------------------------
 with aba2:
     st.markdown('<div class="sec-titulo">Lista completa por regime tributário</div>', unsafe_allow_html=True)
